@@ -1,14 +1,5 @@
-from pydantic_settings import BaseSettings
+import os
 
-
-class Settings(BaseSettings):
-    app_name: str = "DSA Visualizer"
-    backend_port: int = 8000
-    frontend_origin: str = "http://localhost:3000"
-    max_exec_timeout: int = 10  # seconds
-
-    class Config:
-        env_file = ".env"
-
-
-settings = Settings()
+BACKEND_PORT = int(os.getenv("BACKEND_PORT", 8000))
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
+MAX_EXEC_TIMEOUT = int(os.getenv("MAX_EXEC_TIMEOUT", 10))

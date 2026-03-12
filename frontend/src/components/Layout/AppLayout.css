@@ -1,0 +1,37 @@
+.app-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-row {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-editor {
+  flex: 1;
+  border-right: 1px solid #30363d;
+  min-width: 0;
+}
+
+.panel-visualization {
+  width: 40%;
+  min-width: 280px;
+  border-right: none;
+}
+
+.panel-console {
+  height: 200px;
+  border-top: 1px solid #30363d;
+  background: #0d1117;
+  flex-shrink: 0;
+}

@@ -14,7 +14,7 @@ Claude should only work on phases marked as "in-progress".
 ------------------------------------------------------------
 
 PHASE 0 – PROJECT SETUP
-status: in-progress
+status: complete
 
 Goal:
 Initialize project structure and development environment.
@@ -36,7 +36,7 @@ Deliverables:
 ------------------------------------------------------------
 
 PHASE 1 – BASIC CODE EDITOR
-status: pending
+status: complete
 
 Goal:
 Create a basic code editor interface.
