@@ -8,6 +8,7 @@
 .viz-header {
   display: flex;
   align-items: center;
+  gap: 10px;
   padding: 4px 12px;
   background: #161b22;
   border-bottom: 1px solid #30363d;
@@ -21,16 +22,95 @@
   letter-spacing: 0.05em;
 }
 
-.viz-body {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.viz-step-badge {
+  font-size: 0.72rem;
+  color: #3fb950;
+  background: #1a3a1a;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: 'Fira Code', Consolas, monospace;
 }
 
-.viz-placeholder-text {
+/* ── body ───────────────────────────────────────── */
+.viz-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+.viz-idle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   color: #484f58;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-align: center;
-  padding: 16px;
+}
+
+/* ── structure card ─────────────────────────────── */
+.struct-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.struct-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #30363d;
+  background: #0d1117;
+}
+
+.struct-var {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.82rem;
+  color: #79c0ff;
+  font-weight: 600;
+}
+
+.struct-type {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.struct-len {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.72rem;
+  color: #484f58;
+  margin-left: auto;
+}
+
+.struct-card-body {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+/* ── shared viz primitives ──────────────────────── */
+.viz-component {
+  display: flex;
+  align-items: flex-start;
+}
+
+.viz-component svg {
+  display: block;
+}
+
+.viz-empty-msg {
+  color: #484f58;
+  font-size: 0.8rem;
+  font-style: italic;
+  padding: 8px 0;
 }

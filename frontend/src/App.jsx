@@ -26,8 +26,9 @@ function App() {
   const [isRunning, setIsRunning] = useState(false)
   const [traceSteps, setTraceSteps] = useState([])
   const [dsaEvents, setDsaEvents] = useState([])
-  const [activeTab, setActiveTab] = useState('console') // 'console' | 'trace' | 'dsa'
+  const [activeTab, setActiveTab] = useState('console')
   const [highlightLine, setHighlightLine] = useState(null)
+  const [currentStep, setCurrentStep] = useState(null)
 
   const handleRun = async () => {
     setIsRunning(true)
@@ -35,6 +36,7 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setHighlightLine(null)
+    setCurrentStep(null)
 
     try {
       const [execRes, traceRes] = await Promise.all([
@@ -42,21 +44,16 @@ function App() {
         traceCode(code, language),
       ])
 
-      // Console output
       const lines = []
       if (execRes.data.output) {
         lines.push(
-          ...execRes.data.output
-            .split('\n')
-            .filter(Boolean)
+          ...execRes.data.output.split('\n').filter(Boolean)
             .map(t => ({ type: 'output', text: t }))
         )
       }
       if (execRes.data.error) {
         lines.push(
-          ...execRes.data.error
-            .split('\n')
-            .filter(Boolean)
+          ...execRes.data.error.split('\n').filter(Boolean)
             .map(t => ({ type: 'error', text: t }))
         )
       }
@@ -67,12 +64,8 @@ function App() {
       })
       setConsoleOutput(lines)
 
-      // Trace steps
-      if (traceRes.data.steps?.length) {
-        setTraceSteps(traceRes.data.steps)
-      }
+      if (traceRes.data.steps?.length) setTraceSteps(traceRes.data.steps)
 
-      // DSA events — switch to that tab automatically if any were detected
       if (traceRes.data.dsa_events?.length) {
         setDsaEvents(traceRes.data.dsa_events)
         setActiveTab('dsa')
@@ -92,10 +85,12 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setHighlightLine(null)
+    setCurrentStep(null)
   }
 
   const handleStepSelect = (step) => {
     setHighlightLine(step.line)
+    setCurrentStep(step)
   }
 
   return (
@@ -116,7 +111,12 @@ function App() {
             highlightLine={highlightLine}
           />
         }
-        visualization={<Visualization />}
+        visualization={
+          <Visualization
+            currentStep={currentStep}
+            dsaEvents={dsaEvents}
+          />
+        }
         console={
           <Console
             output={consoleOutput}
