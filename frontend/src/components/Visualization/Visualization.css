@@ -108,6 +108,24 @@
   display: block;
 }
 
+.sort-viz {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ── sort legend ────────────────────────────────── */
+.sort-legend {
+  display: flex;
+  gap: 12px;
+  padding: 4px 12px 6px;
+  flex-wrap: wrap;
+}
+
+.sl-item {
+  font-size: 0.72rem;
+  font-family: 'Fira Code', Consolas, monospace;
+}
+
 .viz-empty-msg {
   color: #484f58;
   font-size: 0.8rem;

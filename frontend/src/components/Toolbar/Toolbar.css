@@ -26,6 +26,10 @@
   color: #58a6ff;
 }
 
+.preset-select {
+  min-width: 120px;
+}
+
 .lang-select {
   background: #21262d;
   color: #e6edf3;

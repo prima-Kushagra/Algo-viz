@@ -1,0 +1,128 @@
+export const PRESETS = [
+  {
+    label: '── Sorting ──',
+    disabled: true,
+  },
+  {
+    label: 'Bubble Sort',
+    code: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+arr = [64, 34, 25, 12, 22, 11, 90]
+result = bubble_sort(arr)
+print(result)
+`,
+  },
+  {
+    label: 'Insertion Sort',
+    code: `def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
+
+arr = [12, 11, 13, 5, 6]
+result = insertion_sort(arr)
+print(result)
+`,
+  },
+  {
+    label: 'Selection Sort',
+    code: `def selection_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
+
+arr = [64, 25, 12, 22, 11]
+result = selection_sort(arr)
+print(result)
+`,
+  },
+  {
+    label: 'Quick Sort',
+    code: `def quick_sort(arr, low, high):
+    if low < high:
+        pi = partition(arr, low, high)
+        quick_sort(arr, low, pi - 1)
+        quick_sort(arr, pi + 1, high)
+
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+arr = [10, 7, 8, 9, 1, 5]
+quick_sort(arr, 0, len(arr) - 1)
+print(arr)
+`,
+  },
+  {
+    label: '── Data Structures ──',
+    disabled: true,
+  },
+  {
+    label: 'Stack',
+    code: `stack = []
+
+stack.append(10)
+stack.append(20)
+stack.append(30)
+print("Stack after pushes:", stack)
+
+top = stack.pop()
+print("Popped:", top)
+print("Stack after pop:", stack)
+`,
+  },
+  {
+    label: 'Queue',
+    code: `queue = []
+
+queue.append("Alice")
+queue.append("Bob")
+queue.append("Charlie")
+print("Queue:", queue)
+
+front = queue.pop(0)
+print("Dequeued:", front)
+print("Queue after dequeue:", queue)
+`,
+  },
+  {
+    label: 'Linked List (array)',
+    code: `linked = [1, 2, 3, 4, 5]
+print("Initial:", linked)
+
+# insert at front
+linked = [0] + linked
+print("After insert at front:", linked)
+
+# insert at position 3
+linked.insert(3, 99)
+print("After insert at [3]:", linked)
+
+# remove from front
+linked.pop(0)
+print("After remove front:", linked)
+`,
+  },
+]

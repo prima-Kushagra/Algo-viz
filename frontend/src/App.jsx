@@ -126,6 +126,11 @@ function App() {
     }
   }
 
+  const handleLoadPreset = (presetCode) => {
+    handleClear()
+    setCode(presetCode)
+  }
+
   const handleClear = () => {
     setIsPlaying(false)
     clearInterval(playTimer.current)
@@ -143,6 +148,7 @@ function App() {
         onRun={handleRun}
         onClear={handleClear}
         isRunning={isRunning}
+        onLoadPreset={handleLoadPreset}
       />
       <AppLayout
         editor={
