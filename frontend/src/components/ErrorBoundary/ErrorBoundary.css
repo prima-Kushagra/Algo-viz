@@ -1,0 +1,36 @@
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 10px;
+  padding: 24px;
+  color: #e6edf3;
+}
+
+.eb-icon  { font-size: 2rem; color: #f85149; }
+.eb-title { font-size: 1rem; font-weight: 600; color: #f85149; }
+
+.eb-message {
+  font-size: 0.8rem;
+  color: #8b949e;
+  font-family: 'Fira Code', Consolas, monospace;
+  max-width: 400px;
+  text-align: center;
+  word-break: break-word;
+}
+
+.eb-btn {
+  margin-top: 8px;
+  padding: 5px 16px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #e6edf3;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.eb-btn:hover { background: #30363d; }

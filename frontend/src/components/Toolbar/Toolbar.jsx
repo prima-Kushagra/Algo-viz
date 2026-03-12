@@ -46,10 +46,10 @@ function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoad
           ))}
         </select>
 
-        <button className="btn btn-run" onClick={onRun} disabled={isRunning}>
+        <button className="btn btn-run" onClick={onRun} disabled={isRunning} title="Run  Ctrl+Enter">
           {isRunning ? '⏳ Running…' : '▶ Run'}
         </button>
-        <button className="btn btn-clear" onClick={onClear}>Clear</button>
+        <button className="btn btn-clear" onClick={onClear} title="Clear  Ctrl+L">Clear</button>
       </div>
 
       <div className="toolbar-right" />

@@ -5,6 +5,7 @@ import Visualization  from './components/Visualization/Visualization'
 import Console        from './components/Console/Console'
 import Toolbar        from './components/Toolbar/Toolbar'
 import StepControls   from './components/StepControls/StepControls'
+import ErrorBoundary  from './components/ErrorBoundary/ErrorBoundary'
 import { getCallStackAtIndex, detectRecursiveFns } from './components/Visualization/engine/recursionEngine'
 import { executeCode, traceCode, explainCode } from './services/api'
 import './App.css'
@@ -116,6 +117,24 @@ function App() {
     () => currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : [],
     [traceSteps, currentIndex]
   )
+
+  // ── keyboard shortcuts ────────────────────────────────────────────── //
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const ctrl = e.ctrlKey || e.metaKey
+      if (ctrl && e.key === 'Enter') {
+        e.preventDefault()
+        if (!isRunning) handleRun()
+      }
+      if (ctrl && e.key === 'l') {
+        e.preventDefault()
+        handleClear()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning])
 
   // ── handlers ──────────────────────────────────────────────────────── //
   const goToIndex = useCallback((idx) => {
@@ -245,12 +264,14 @@ function App() {
           />
         }
         visualization={
-          <Visualization
-            currentStep={currentStep}
-            dsaEvents={dsaEvents}
-            traceSteps={traceSteps}
-            callStack={callStack}
-          />
+          <ErrorBoundary>
+            <Visualization
+              currentStep={currentStep}
+              dsaEvents={dsaEvents}
+              traceSteps={traceSteps}
+              callStack={callStack}
+            />
+          </ErrorBoundary>
         }
         stepControls={
           <StepControls

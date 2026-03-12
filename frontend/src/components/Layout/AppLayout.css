@@ -15,23 +15,73 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.panel-editor {
-  flex: 1;
-  border-right: 1px solid #30363d;
   min-width: 0;
+  min-height: 0;
 }
 
-.panel-visualization {
-  width: 40%;
-  min-width: 280px;
-  border-right: none;
-}
+.panel-editor        { /* width set via inline style */ }
+.panel-visualization { /* width set via inline style */ }
 
 .panel-console {
-  height: 200px;
-  border-top: 1px solid #30363d;
+  /* height set via inline style */
   background: #0d1117;
   flex-shrink: 0;
+}
+
+/* ── Drag dividers ──────────────────────────────────────────────────────── */
+
+.divider {
+  background: #21262d;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  position: relative;
+  z-index: 10;
+}
+
+.divider:hover,
+.divider:active {
+  background: #58a6ff;
+}
+
+.divider--vertical {
+  width: 4px;
+  cursor: col-resize;
+}
+
+.divider--horizontal {
+  height: 4px;
+  cursor: row-resize;
+}
+
+/* grip dots */
+.divider--vertical::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 24px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #484f58 0px, #484f58 2px,
+    transparent 2px, transparent 4px
+  );
+  border-radius: 2px;
+}
+
+.divider--horizontal::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 2px;
+  width: 24px;
+  background: repeating-linear-gradient(
+    to right,
+    #484f58 0px, #484f58 2px,
+    transparent 2px, transparent 4px
+  );
+  border-radius: 2px;
 }
