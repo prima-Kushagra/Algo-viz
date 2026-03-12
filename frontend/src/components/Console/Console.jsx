@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react'
+import DSAEvents from '../DSAEvents/DSAEvents'
 import './Console.css'
 
-function Console({ output, traceSteps, activeTab, onTabChange, onStepSelect }) {
+function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStepSelect }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -9,6 +10,11 @@ function Console({ output, traceSteps, activeTab, onTabChange, onStepSelect }) {
       bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
   }, [output, activeTab])
+
+  const handleDSAEventClick = (e) => {
+    const step = traceSteps.find(s => s.step === e.step)
+    if (step) onStepSelect(step)
+  }
 
   return (
     <div className="console-wrap">
@@ -25,6 +31,12 @@ function Console({ output, traceSteps, activeTab, onTabChange, onStepSelect }) {
             onClick={() => onTabChange('trace')}
           >
             trace {traceSteps.length > 0 && <span className="tab-badge">{traceSteps.length}</span>}
+          </button>
+          <button
+            className={`console-tab ${activeTab === 'dsa' ? 'active' : ''}`}
+            onClick={() => onTabChange('dsa')}
+          >
+            dsa events {dsaEvents.length > 0 && <span className="tab-badge tab-badge--dsa">{dsaEvents.length}</span>}
           </button>
         </div>
       </div>
@@ -47,6 +59,10 @@ function Console({ output, traceSteps, activeTab, onTabChange, onStepSelect }) {
 
       {activeTab === 'trace' && (
         <TracePanel steps={traceSteps} onStepSelect={onStepSelect} />
+      )}
+
+      {activeTab === 'dsa' && (
+        <DSAEvents events={dsaEvents} onEventClick={handleDSAEventClick} />
       )}
     </div>
   )

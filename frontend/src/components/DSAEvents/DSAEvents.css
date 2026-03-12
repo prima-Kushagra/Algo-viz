@@ -1,0 +1,60 @@
+.dsa-empty {
+  padding: 16px 12px;
+  color: #484f58;
+  font-size: 0.82rem;
+}
+
+.dsa-events {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dsa-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #30363d;
+  flex-shrink: 0;
+}
+
+.dsa-badge {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid;
+  background: transparent;
+  font-family: 'Fira Code', Consolas, monospace;
+}
+
+.dsa-list {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+.dsa-row {
+  display: grid;
+  grid-template-columns: 80px 100px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.78rem;
+  border-left: 2px solid transparent;
+  transition: background 0.1s;
+}
+
+.dsa-row:hover {
+  background: #161b22;
+  border-left-color: #30363d;
+}
+
+.dsa-op     { font-weight: 600; }
+.dsa-struct { color: #79c0ff; }
+.dsa-val    { color: #e6edf3; }
+.dsa-loc    { color: #484f58; white-space: nowrap; font-size: 0.72rem; }

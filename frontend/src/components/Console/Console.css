@@ -46,6 +46,11 @@
   font-size: 0.7rem;
 }
 
+.tab-badge--dsa {
+  background: #2d1f3a;
+  color: #d2a8ff;
+}
+
 /* ── console output ────────────────────────────── */
 .console-body {
   flex: 1;

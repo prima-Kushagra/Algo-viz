@@ -25,13 +25,15 @@ function App() {
   const [consoleOutput, setConsoleOutput] = useState([])
   const [isRunning, setIsRunning] = useState(false)
   const [traceSteps, setTraceSteps] = useState([])
-  const [activeTab, setActiveTab] = useState('console') // 'console' | 'trace'
+  const [dsaEvents, setDsaEvents] = useState([])
+  const [activeTab, setActiveTab] = useState('console') // 'console' | 'trace' | 'dsa'
   const [highlightLine, setHighlightLine] = useState(null)
 
   const handleRun = async () => {
     setIsRunning(true)
     setConsoleOutput([{ type: 'info', text: '▶ Running...' }])
     setTraceSteps([])
+    setDsaEvents([])
     setHighlightLine(null)
 
     try {
@@ -68,6 +70,13 @@ function App() {
       // Trace steps
       if (traceRes.data.steps?.length) {
         setTraceSteps(traceRes.data.steps)
+      }
+
+      // DSA events — switch to that tab automatically if any were detected
+      if (traceRes.data.dsa_events?.length) {
+        setDsaEvents(traceRes.data.dsa_events)
+        setActiveTab('dsa')
+      } else if (traceRes.data.steps?.length) {
         setActiveTab('trace')
       }
     } catch (err) {
@@ -81,6 +90,7 @@ function App() {
   const handleClear = () => {
     setConsoleOutput([])
     setTraceSteps([])
+    setDsaEvents([])
     setHighlightLine(null)
   }
 
@@ -111,6 +121,7 @@ function App() {
           <Console
             output={consoleOutput}
             traceSteps={traceSteps}
+            dsaEvents={dsaEvents}
             activeTab={activeTab}
             onTabChange={setActiveTab}
             onStepSelect={handleStepSelect}
