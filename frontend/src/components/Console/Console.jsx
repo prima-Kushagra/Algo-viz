@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import DSAEvents from '../DSAEvents/DSAEvents'
+import DSAEvents     from '../DSAEvents/DSAEvents'
+import CallStackPanel from '../CallStack/CallStackPanel'
 import './Console.css'
 
-function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStepSelect, currentStepIndex }) {
+function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabChange, onStepSelect, currentStepIndex }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -38,6 +39,12 @@ function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStep
           >
             dsa events {dsaEvents.length > 0 && <span className="tab-badge tab-badge--dsa">{dsaEvents.length}</span>}
           </button>
+          <button
+            className={`console-tab ${activeTab === 'stack' ? 'active' : ''}`}
+            onClick={() => onTabChange('stack')}
+          >
+            call stack {callStack?.length > 0 && <span className="tab-badge tab-badge--stack">{callStack.length}</span>}
+          </button>
         </div>
       </div>
 
@@ -63,6 +70,10 @@ function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStep
 
       {activeTab === 'dsa' && (
         <DSAEvents events={dsaEvents} onEventClick={handleDSAEventClick} />
+      )}
+
+      {activeTab === 'stack' && (
+        <CallStackPanel frames={callStack ?? []} />
       )}
     </div>
   )

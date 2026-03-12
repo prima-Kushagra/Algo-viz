@@ -76,6 +76,50 @@ print(arr)
 `,
   },
   {
+    label: '── Recursion ──',
+    disabled: true,
+  },
+  {
+    label: 'Fibonacci',
+    code: `def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+result = fib(5)
+print("fib(5) =", result)
+`,
+  },
+  {
+    label: 'Factorial',
+    code: `def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+result = factorial(6)
+print("6! =", result)
+`,
+  },
+  {
+    label: 'Tower of Hanoi',
+    code: `moves = []
+
+def hanoi(n, src, dst, aux):
+    if n == 1:
+        moves.append((src, dst))
+        return
+    hanoi(n - 1, src, aux, dst)
+    moves.append((src, dst))
+    hanoi(n - 1, aux, dst, src)
+
+hanoi(3, 'A', 'C', 'B')
+print("Total moves:", len(moves))
+for m in moves:
+    print(f"  {m[0]} -> {m[1]}")
+`,
+  },
+  {
     label: '── Trees & Graphs ──',
     disabled: true,
   },

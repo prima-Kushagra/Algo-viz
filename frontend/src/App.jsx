@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import AppLayout      from './components/Layout/AppLayout'
 import Editor         from './components/Editor/Editor'
 import Visualization  from './components/Visualization/Visualization'
 import Console        from './components/Console/Console'
 import Toolbar        from './components/Toolbar/Toolbar'
 import StepControls   from './components/StepControls/StepControls'
+import { getCallStackAtIndex, detectRecursiveFns } from './components/Visualization/engine/recursionEngine'
 import { executeCode, traceCode } from './services/api'
 import './App.css'
 
@@ -116,7 +117,9 @@ function App() {
 
       if (steps.length > 0) {
         setCurrentIndex(0)
-        setActiveTab(events.length > 0 ? 'dsa' : 'trace')
+        if (events.length > 0) setActiveTab('dsa')
+        else if (detectRecursiveFns(steps).length > 0) setActiveTab('stack')
+        else setActiveTab('trace')
       }
     } catch (err) {
       const msg = err.response?.data?.detail ?? err.message
@@ -163,6 +166,7 @@ function App() {
           <Visualization
             currentStep={currentStep}
             dsaEvents={dsaEvents}
+            traceSteps={traceSteps}
           />
         }
         stepControls={
@@ -186,6 +190,7 @@ function App() {
             output={consoleOutput}
             traceSteps={traceSteps}
             dsaEvents={dsaEvents}
+            callStack={currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : []}
             activeTab={activeTab}
             onTabChange={setActiveTab}
             onStepSelect={handleStepSelect}

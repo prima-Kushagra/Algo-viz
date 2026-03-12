@@ -6,12 +6,15 @@ import LinkedListViz from './LinkedListViz'
 import SortViz       from './SortViz'
 import TreeViz       from './TreeViz'
 import GraphViz      from './GraphViz'
+import RecursionViz  from './RecursionViz'
 import { extractLists, detectType, getHighlight } from './engine/stateExtractor'
 import { isSortTarget, getSortingContext }         from './engine/sortingContext'
 import { tryExtractTree, tryExtractGraph }         from './engine/treeExtractor'
+import { buildCallTree, toD3Hierarchy, getActiveNodeId, detectRecursiveFns } from './engine/recursionEngine'
 import './Visualization.css'
 
 const TYPE_LABEL = {
+  recursion: 'Recursion Tree',
   sort:   'Sorting Array',
   array:  'Array',
   stack:  'Stack',
@@ -21,6 +24,7 @@ const TYPE_LABEL = {
   graph:  'Graph',
 }
 const TYPE_COLOR = {
+  recursion: '#ffa657',
   sort:   '#e3b341',
   array:  '#d2a8ff',
   stack:  '#58a6ff',
@@ -99,19 +103,48 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents }) {
   )
 }
 
+// ── recursion card ────────────────────────────────────────────────────── //
+
+function RecursionCard({ traceSteps, currentStep }) {
+  const callTree   = React.useMemo(() => buildCallTree(traceSteps),  [traceSteps])
+  const d3Tree     = React.useMemo(() => toD3Hierarchy(callTree),    [callTree])
+  const activeId   = currentStep
+    ? getActiveNodeId(callTree, currentStep.step)
+    : null
+
+  return (
+    <div className="struct-card">
+      <div className="struct-card-header">
+        <span className="struct-var">call tree</span>
+        <span className="struct-type" style={{ color: TYPE_COLOR.recursion }}>
+          {TYPE_LABEL.recursion}
+        </span>
+      </div>
+      <div className="struct-card-body">
+        <RecursionViz tree={d3Tree} activeId={activeId} />
+      </div>
+    </div>
+  )
+}
+
 // ── main panel ────────────────────────────────────────────────────────── //
 
-function Visualization({ currentStep, dsaEvents }) {
+function Visualization({ currentStep, dsaEvents, traceSteps }) {
   const variables = currentStep?.variables ?? {}
 
-  // Collect all renderable variables
+  // Detect recursive functions
+  const recursiveFns = React.useMemo(
+    () => detectRecursiveFns(traceSteps ?? []),
+    [traceSteps]
+  )
+  const hasRecursion = recursiveFns.length > 0
+
+  // Collect variable cards
   const cards = []
   for (const [name, rawVal] of Object.entries(variables)) {
-    // Skip class definitions (type objects)
     if (rawVal && typeof rawVal === 'object' && rawVal.__type__ === 'object' &&
         rawVal.__class__ === 'type') continue
 
-    // Try list first
     const items = (() => {
       if (Array.isArray(rawVal)) return rawVal
       if (rawVal && rawVal.__type__ === 'list') return rawVal.values ?? []
@@ -136,16 +169,20 @@ function Visualization({ currentStep, dsaEvents }) {
       </div>
 
       <div className="viz-body">
-        {!currentStep && (
+        {!currentStep && !hasRecursion && (
           <div className="viz-idle">
             <p>Select a trace step or DSA event</p>
             <p>to visualize data structures here.</p>
           </div>
         )}
-        {currentStep && cards.length === 0 && (
-          <div className="viz-idle"><p>No visualizable variables at this step.</p></div>
+
+        {/* Recursion tree — always visible once detected */}
+        {hasRecursion && (
+          <RecursionCard traceSteps={traceSteps} currentStep={currentStep} />
         )}
-        {cards.map(({ name, type, rawVal, items }) => (
+
+        {/* Variable cards */}
+        {currentStep && cards.map(({ name, type, rawVal, items }) => (
           <StructureCard
             key={name}
             name={name}

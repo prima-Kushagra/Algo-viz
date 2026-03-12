@@ -1,0 +1,105 @@
+.callstack-wrap {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+.callstack-empty {
+  padding: 16px 12px;
+  color: #484f58;
+  font-size: 0.82rem;
+}
+
+.callstack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+}
+
+/* ── frame ──────────────────────────────────────── */
+.callstack-frame {
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.callstack-frame.active {
+  border-color: #3fb950;
+  background: #0d2318;
+}
+
+.frame-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #0d1117;
+  border-bottom: 1px solid #30363d;
+}
+
+.callstack-frame.active .frame-header {
+  background: #0a1f12;
+  border-bottom-color: #3fb950;
+}
+
+.frame-depth {
+  font-size: 0.7rem;
+  color: #484f58;
+  font-family: 'Fira Code', Consolas, monospace;
+  min-width: 20px;
+}
+
+.frame-fn {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e6edf3;
+  flex: 1;
+}
+
+.callstack-frame.active .frame-fn { color: #3fb950; }
+
+.frame-loc {
+  font-size: 0.7rem;
+  color: #484f58;
+  font-family: 'Fira Code', Consolas, monospace;
+}
+
+/* ── variables ──────────────────────────────────── */
+.frame-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 10px;
+}
+
+.frame-empty { color: #484f58; font-size: 0.75rem; }
+
+.frame-var {
+  display: flex;
+  gap: 2px;
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.75rem;
+  background: #21262d;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.fv-name { color: #79c0ff; }
+.fv-eq   { color: #8b949e; }
+.fv-val  { color: #e6edf3; }
+
+/* ── bottom marker ──────────────────────────────── */
+.callstack-bottom {
+  text-align: center;
+  padding: 4px 0 2px;
+}
+.frame-bottom-label {
+  font-size: 0.7rem;
+  color: #30363d;
+  font-family: 'Fira Code', Consolas, monospace;
+}

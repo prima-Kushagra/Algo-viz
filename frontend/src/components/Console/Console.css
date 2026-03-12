@@ -51,6 +51,11 @@
   color: #d2a8ff;
 }
 
+.tab-badge--stack {
+  background: #1a2a1a;
+  color: #3fb950;
+}
+
 /* ── console output ────────────────────────────── */
 .console-body {
   flex: 1;
