@@ -1,0 +1,14 @@
+import axios from 'axios'
+
+const client = axios.create({
+  baseURL: '/api',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+export const executeCode = (code, language = 'python') =>
+  client.post('/execute', { code, language })
+
+export const traceCode = (code, language = 'python') =>
+  client.post('/trace', { code, language })
+
+export default client
