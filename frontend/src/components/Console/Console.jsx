@@ -3,7 +3,7 @@ import DSAEvents     from '../DSAEvents/DSAEvents'
 import CallStackPanel from '../CallStack/CallStackPanel'
 import './Console.css'
 
-function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabChange, onStepSelect, currentStepIndex }) {
+function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabChange, onStepSelect, currentStepIndex, aiSummary, aiExplanations, isExplaining }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -45,6 +45,13 @@ function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabCha
           >
             call stack {callStack?.length > 0 && <span className="tab-badge tab-badge--stack">{callStack.length}</span>}
           </button>
+          <button
+            className={`console-tab ${activeTab === 'ai' ? 'active' : ''}`}
+            onClick={() => onTabChange('ai')}
+          >
+            AI {isExplaining && <span className="ai-spinner" />}
+            {!isExplaining && aiSummary && <span className="tab-badge tab-badge--ai">✦</span>}
+          </button>
         </div>
       </div>
 
@@ -74,6 +81,16 @@ function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabCha
 
       {activeTab === 'stack' && (
         <CallStackPanel frames={callStack ?? []} />
+      )}
+
+      {activeTab === 'ai' && (
+        <AIPanel
+          summary={aiSummary}
+          explanations={aiExplanations}
+          isLoading={isExplaining}
+          traceSteps={traceSteps}
+          currentStepIndex={currentStepIndex}
+        />
       )}
     </div>
   )
@@ -132,6 +149,82 @@ function TracePanel({ steps, onStepSelect, currentStepIndex }) {
                 </React.Fragment>
               ))
             )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── AI explanation panel ────────────────────────────────────────────── //
+
+function findNearestExplanation(explanations, stepIndex, traceSteps) {
+  if (!explanations?.length) return null
+  const currentStep = stepIndex >= 0 ? traceSteps[stepIndex]?.step : null
+  if (currentStep == null) return explanations[0] ?? null
+
+  let best = null
+  for (const exp of explanations) {
+    if (exp.step <= currentStep) {
+      if (!best || exp.step > best.step) best = exp
+    }
+  }
+  return best ?? explanations[0]
+}
+
+function AIPanel({ summary, explanations, isLoading, traceSteps, currentStepIndex }) {
+  const current = findNearestExplanation(explanations, currentStepIndex, traceSteps)
+
+  if (isLoading) {
+    return (
+      <div className="ai-panel">
+        <div className="ai-loading">
+          <span className="ai-loading-spinner" />
+          <span>Claude is analyzing your algorithm…</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (!summary) {
+    return (
+      <div className="ai-panel">
+        <div className="ai-empty">
+          Run code to get an AI explanation of your algorithm.
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="ai-panel">
+      <div className="ai-summary-block">
+        <div className="ai-section-label">Algorithm Overview</div>
+        <p className="ai-summary-text">{summary}</p>
+      </div>
+
+      {current && (
+        <div className="ai-step-block">
+          <div className="ai-section-label">
+            Step {current.step} explanation
+          </div>
+          <p className="ai-step-text">{current.text}</p>
+        </div>
+      )}
+
+      {explanations.length > 0 && (
+        <div className="ai-all-block">
+          <div className="ai-section-label">All step explanations</div>
+          <div className="ai-steps-list">
+            {explanations.map(exp => (
+              <div
+                key={exp.step}
+                className={`ai-step-row ${current?.step === exp.step ? 'active' : ''}`}
+              >
+                <span className="ai-step-num">#{exp.step}</span>
+                <span className="ai-step-body">{exp.text}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}

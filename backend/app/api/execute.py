@@ -1,9 +1,11 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from app.sandbox.executor import run_code
+from app.sandbox.executor import run_code_for_language
 from app.core.config import MAX_EXEC_TIMEOUT
 
 router = APIRouter()
+
+SUPPORTED_LANGUAGES = {'python', 'java', 'cpp'}
 
 
 class CodeRequest(BaseModel):
@@ -19,14 +21,15 @@ class ExecutionResponse(BaseModel):
 
 @router.post("/execute", response_model=ExecutionResponse)
 def execute_code(req: CodeRequest):
-    if req.language != "python":
+    lang = req.language.lower()
+    if lang not in SUPPORTED_LANGUAGES:
         return ExecutionResponse(
             output="",
-            error=f"Language '{req.language}' is not supported yet.",
+            error=f"Language '{req.language}' is not supported. Supported: Python, Java, C++.",
             exit_code=1,
         )
 
-    result = run_code(req.code, timeout=MAX_EXEC_TIMEOUT)
+    result = run_code_for_language(req.code, lang, timeout=MAX_EXEC_TIMEOUT)
     return ExecutionResponse(
         output=result.output,
         error=result.error,

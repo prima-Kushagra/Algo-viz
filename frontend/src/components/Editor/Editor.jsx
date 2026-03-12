@@ -22,7 +22,11 @@ const MONACO_OPTIONS = {
   },
 }
 
+// Monaco uses 'cpp' for C++ — map our internal IDs just in case
+const MONACO_LANG = { cpp: 'cpp', java: 'java', python: 'python' }
+
 function Editor({ code, language, onChange, highlightLine }) {
+  const monacoLang = MONACO_LANG[language] ?? language
   const editorRef = useRef(null)
   const decorationsRef = useRef([])
 
@@ -63,7 +67,7 @@ function Editor({ code, language, onChange, highlightLine }) {
     <div className="editor-wrap">
       <div className="editor-header">
         <span className="editor-label">editor</span>
-        <span className="editor-lang">{language}</span>
+        <span className="editor-lang">{language === 'cpp' ? 'C++' : language}</span>
         {highlightLine && (
           <span className="editor-trace-badge">▶ line {highlightLine}</span>
         )}
@@ -71,7 +75,7 @@ function Editor({ code, language, onChange, highlightLine }) {
       <div className="editor-body">
         <MonacoEditor
           height="100%"
-          language={language}
+          language={monacoLang}
           value={code}
           theme="vs-dark"
           options={MONACO_OPTIONS}

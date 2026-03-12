@@ -66,10 +66,10 @@ class TraceResponse(BaseModel):
 
 @router.post("/trace", response_model=TraceResponse)
 def trace_code(req: CodeRequest):
-    if req.language != "python":
+    if req.language.lower() != "python":
         return TraceResponse(
             steps=[], total_steps=0, dsa_events=[],
-            error=f"Language '{req.language}' is not supported yet.",
+            error=None,   # not an error — tracing is Python-only by design
         )
 
     tracer = Tracer(

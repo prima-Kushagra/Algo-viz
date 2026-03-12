@@ -6,10 +6,11 @@ import Console        from './components/Console/Console'
 import Toolbar        from './components/Toolbar/Toolbar'
 import StepControls   from './components/StepControls/StepControls'
 import { getCallStackAtIndex, detectRecursiveFns } from './components/Visualization/engine/recursionEngine'
-import { executeCode, traceCode } from './services/api'
+import { executeCode, traceCode, explainCode } from './services/api'
 import './App.css'
 
-const DEFAULT_CODE = `def bubble_sort(arr):
+const DEFAULT_CODE = {
+  python: `def bubble_sort(arr):
     n = len(arr)
     for i in range(n):
         for j in range(n - i - 1):
@@ -19,16 +20,66 @@ const DEFAULT_CODE = `def bubble_sort(arr):
 
 result = bubble_sort([5, 3, 8, 1, 9])
 print(result)
-`
+`,
+  java: `import java.util.Arrays;
+
+public class Main {
+    static void bubbleSort(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    int tmp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = tmp;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {5, 3, 8, 1, 9};
+        bubbleSort(arr);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+`,
+  cpp: `#include <iostream>
+#include <vector>
+using namespace std;
+
+void bubbleSort(vector<int>& arr) {
+    int n = arr.size();
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+            }
+        }
+    }
+}
+
+int main() {
+    vector<int> arr = {5, 3, 8, 1, 9};
+    bubbleSort(arr);
+    for (int x : arr) cout << x << " ";
+    cout << endl;
+    return 0;
+}
+`,
+}
 
 function App() {
-  const [code, setCode]               = useState(DEFAULT_CODE)
+  const [code, setCode]               = useState(DEFAULT_CODE.python)
   const [language, setLanguage]       = useState('python')
   const [consoleOutput, setConsoleOutput] = useState([])
   const [isRunning, setIsRunning]     = useState(false)
   const [traceSteps, setTraceSteps]   = useState([])
   const [dsaEvents, setDsaEvents]     = useState([])
   const [activeTab, setActiveTab]     = useState('console')
+  const [aiSummary, setAiSummary]     = useState('')
+  const [aiExplanations, setAiExplanations] = useState([])
+  const [isExplaining, setIsExplaining]     = useState(false)
 
   // Step playback state
   const [currentIndex, setCurrentIndex] = useState(-1)
@@ -82,6 +133,9 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setCurrentIndex(-1)
+    setAiSummary('')
+    setAiExplanations([])
+    setIsExplaining(false)
 
     try {
       const [execRes, traceRes] = await Promise.all([
@@ -107,6 +161,9 @@ function App() {
         type: execRes.data.exit_code === 0 ? 'info' : 'error',
         text: `Process exited with code ${execRes.data.exit_code}`,
       })
+      if (language !== 'python') {
+        lines.push({ type: 'info', text: 'ℹ Step-by-step tracing is available for Python only.' })
+      }
       setConsoleOutput(lines)
 
       const steps = traceRes.data.steps ?? []
@@ -120,6 +177,16 @@ function App() {
         if (events.length > 0) setActiveTab('dsa')
         else if (detectRecursiveFns(steps).length > 0) setActiveTab('stack')
         else setActiveTab('trace')
+
+        // Fire explain request in background — does not block UI
+        setIsExplaining(true)
+        explainCode(code, steps, events)
+          .then(res => {
+            setAiSummary(res.data.summary ?? '')
+            setAiExplanations(res.data.explanations ?? [])
+          })
+          .catch(() => {})
+          .finally(() => setIsExplaining(false))
       }
     } catch (err) {
       const msg = err.response?.data?.detail ?? err.message
@@ -127,6 +194,12 @@ function App() {
     } finally {
       setIsRunning(false)
     }
+  }
+
+  const handleLanguageChange = (lang) => {
+    setLanguage(lang)
+    handleClear()
+    setCode(DEFAULT_CODE[lang] ?? '')
   }
 
   const handleLoadPreset = (presetCode) => {
@@ -141,13 +214,16 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setCurrentIndex(-1)
+    setAiSummary('')
+    setAiExplanations([])
+    setIsExplaining(false)
   }
 
   return (
     <div className="app">
       <Toolbar
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={handleLanguageChange}
         onRun={handleRun}
         onClear={handleClear}
         isRunning={isRunning}
@@ -196,6 +272,9 @@ function App() {
             onTabChange={setActiveTab}
             onStepSelect={handleStepSelect}
             currentStepIndex={currentIndex}
+            aiSummary={aiSummary}
+            aiExplanations={aiExplanations}
+            isExplaining={isExplaining}
           />
         }
       />

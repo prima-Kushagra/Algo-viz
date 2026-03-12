@@ -1,10 +1,9 @@
 export const PRESETS = [
-  {
-    label: '── Sorting ──',
-    disabled: true,
-  },
+  // ── Python ──────────────────────────────────────────────────────────── //
+  { label: '── Python: Sorting ──', disabled: true, lang: 'python' },
   {
     label: 'Bubble Sort',
+    lang: 'python',
     code: `def bubble_sort(arr):
     n = len(arr)
     for i in range(n):
@@ -20,6 +19,7 @@ print(result)
   },
   {
     label: 'Insertion Sort',
+    lang: 'python',
     code: `def insertion_sort(arr):
     for i in range(1, len(arr)):
         key = arr[i]
@@ -37,6 +37,7 @@ print(result)
   },
   {
     label: 'Selection Sort',
+    lang: 'python',
     code: `def selection_sort(arr):
     n = len(arr)
     for i in range(n):
@@ -54,6 +55,7 @@ print(result)
   },
   {
     label: 'Quick Sort',
+    lang: 'python',
     code: `def quick_sort(arr, low, high):
     if low < high:
         pi = partition(arr, low, high)
@@ -75,12 +77,10 @@ quick_sort(arr, 0, len(arr) - 1)
 print(arr)
 `,
   },
-  {
-    label: '── Recursion ──',
-    disabled: true,
-  },
+  { label: '── Python: Recursion ──', disabled: true, lang: 'python' },
   {
     label: 'Fibonacci',
+    lang: 'python',
     code: `def fib(n):
     if n <= 1:
         return n
@@ -92,6 +92,7 @@ print("fib(5) =", result)
   },
   {
     label: 'Factorial',
+    lang: 'python',
     code: `def factorial(n):
     if n == 0:
         return 1
@@ -103,6 +104,7 @@ print("6! =", result)
   },
   {
     label: 'Tower of Hanoi',
+    lang: 'python',
     code: `moves = []
 
 def hanoi(n, src, dst, aux):
@@ -119,12 +121,10 @@ for m in moves:
     print(f"  {m[0]} -> {m[1]}")
 `,
   },
-  {
-    label: '── Trees & Graphs ──',
-    disabled: true,
-  },
+  { label: '── Python: Trees & Graphs ──', disabled: true, lang: 'python' },
   {
     label: 'Binary Search Tree',
+    lang: 'python',
     code: `class Node:
     def __init__(self, val):
         self.val = val
@@ -157,6 +157,7 @@ print("Inorder:", result)
   },
   {
     label: 'BFS (Graph)',
+    lang: 'python',
     code: `from collections import deque
 
 graph = {
@@ -187,6 +188,7 @@ print("BFS order:", result)
   },
   {
     label: 'DFS (Graph)',
+    lang: 'python',
     code: `graph = {
     'A': ['B', 'C'],
     'B': ['D', 'E'],
@@ -209,12 +211,10 @@ result = dfs(graph, 'A')
 print("DFS order:", result)
 `,
   },
-  {
-    label: '── Data Structures ──',
-    disabled: true,
-  },
+  { label: '── Python: Data Structures ──', disabled: true, lang: 'python' },
   {
     label: 'Stack',
+    lang: 'python',
     code: `stack = []
 
 stack.append(10)
@@ -229,6 +229,7 @@ print("Stack after pop:", stack)
   },
   {
     label: 'Queue',
+    lang: 'python',
     code: `queue = []
 
 queue.append("Alice")
@@ -242,21 +243,330 @@ print("Queue after dequeue:", queue)
 `,
   },
   {
-    label: 'Linked List (array)',
+    label: 'Linked List',
+    lang: 'python',
     code: `linked = [1, 2, 3, 4, 5]
 print("Initial:", linked)
 
-# insert at front
 linked = [0] + linked
 print("After insert at front:", linked)
 
-# insert at position 3
 linked.insert(3, 99)
 print("After insert at [3]:", linked)
 
-# remove from front
 linked.pop(0)
 print("After remove front:", linked)
+`,
+  },
+
+  // ── Java ────────────────────────────────────────────────────────────── //
+  { label: '── Java: Sorting ──', disabled: true, lang: 'java' },
+  {
+    label: 'Bubble Sort',
+    lang: 'java',
+    code: `import java.util.Arrays;
+
+public class Main {
+    static void bubbleSort(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    int tmp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = tmp;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {64, 34, 25, 12, 22, 11, 90};
+        bubbleSort(arr);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+`,
+  },
+  {
+    label: 'Insertion Sort',
+    lang: 'java',
+    code: `import java.util.Arrays;
+
+public class Main {
+    static void insertionSort(int[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            int key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {12, 11, 13, 5, 6};
+        insertionSort(arr);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+`,
+  },
+  { label: '── Java: Data Structures ──', disabled: true, lang: 'java' },
+  {
+    label: 'Stack',
+    lang: 'java',
+    code: `import java.util.Stack;
+
+public class Main {
+    public static void main(String[] args) {
+        Stack<Integer> stack = new Stack<>();
+
+        stack.push(10);
+        stack.push(20);
+        stack.push(30);
+        System.out.println("Stack: " + stack);
+
+        int top = stack.pop();
+        System.out.println("Popped: " + top);
+        System.out.println("Stack after pop: " + stack);
+    }
+}
+`,
+  },
+  {
+    label: 'Queue',
+    lang: 'java',
+    code: `import java.util.LinkedList;
+import java.util.Queue;
+
+public class Main {
+    public static void main(String[] args) {
+        Queue<String> queue = new LinkedList<>();
+
+        queue.add("Alice");
+        queue.add("Bob");
+        queue.add("Charlie");
+        System.out.println("Queue: " + queue);
+
+        String front = queue.poll();
+        System.out.println("Dequeued: " + front);
+        System.out.println("Queue after dequeue: " + queue);
+    }
+}
+`,
+  },
+  {
+    label: 'Fibonacci',
+    lang: 'java',
+    code: `public class Main {
+    static int fib(int n) {
+        if (n <= 1) return n;
+        return fib(n - 1) + fib(n - 2);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("fib(7) = " + fib(7));
+    }
+}
+`,
+  },
+  {
+    label: 'Linked List',
+    lang: 'java',
+    code: `public class Main {
+    static class Node {
+        int val;
+        Node next;
+        Node(int v) { val = v; }
+    }
+
+    static void print(Node head) {
+        StringBuilder sb = new StringBuilder("[");
+        for (Node n = head; n != null; n = n.next) {
+            sb.append(n.val);
+            if (n.next != null) sb.append(" -> ");
+        }
+        sb.append("]");
+        System.out.println(sb);
+    }
+
+    public static void main(String[] args) {
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        head.next.next.next = new Node(4);
+
+        System.out.print("Initial: "); print(head);
+
+        // Insert at front
+        Node newHead = new Node(0);
+        newHead.next = head;
+        head = newHead;
+        System.out.print("After insert at front: "); print(head);
+    }
+}
+`,
+  },
+
+  // ── C++ ─────────────────────────────────────────────────────────────── //
+  { label: '── C++: Sorting ──', disabled: true, lang: 'cpp' },
+  {
+    label: 'Bubble Sort',
+    lang: 'cpp',
+    code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+void bubbleSort(vector<int>& arr) {
+    int n = arr.size();
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+            }
+        }
+    }
+}
+
+int main() {
+    vector<int> arr = {64, 34, 25, 12, 22, 11, 90};
+    bubbleSort(arr);
+    for (int x : arr) cout << x << " ";
+    cout << endl;
+    return 0;
+}
+`,
+  },
+  {
+    label: 'Insertion Sort',
+    lang: 'cpp',
+    code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+void insertionSort(vector<int>& arr) {
+    for (int i = 1; i < (int)arr.size(); i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+int main() {
+    vector<int> arr = {12, 11, 13, 5, 6};
+    insertionSort(arr);
+    for (int x : arr) cout << x << " ";
+    cout << endl;
+    return 0;
+}
+`,
+  },
+  { label: '── C++: Data Structures ──', disabled: true, lang: 'cpp' },
+  {
+    label: 'Stack',
+    lang: 'cpp',
+    code: `#include <iostream>
+#include <stack>
+using namespace std;
+
+int main() {
+    stack<int> s;
+
+    s.push(10);
+    s.push(20);
+    s.push(30);
+    cout << "Top: " << s.top() << endl;
+
+    s.pop();
+    cout << "After pop, top: " << s.top() << endl;
+    cout << "Size: " << s.size() << endl;
+    return 0;
+}
+`,
+  },
+  {
+    label: 'Queue',
+    lang: 'cpp',
+    code: `#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+int main() {
+    queue<string> q;
+
+    q.push("Alice");
+    q.push("Bob");
+    q.push("Charlie");
+    cout << "Front: " << q.front() << endl;
+
+    q.pop();
+    cout << "After dequeue, front: " << q.front() << endl;
+    cout << "Size: " << q.size() << endl;
+    return 0;
+}
+`,
+  },
+  {
+    label: 'Fibonacci',
+    lang: 'cpp',
+    code: `#include <iostream>
+using namespace std;
+
+int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    cout << "fib(7) = " << fib(7) << endl;
+    return 0;
+}
+`,
+  },
+  {
+    label: 'Linked List',
+    lang: 'cpp',
+    code: `#include <iostream>
+using namespace std;
+
+struct Node {
+    int val;
+    Node* next;
+    Node(int v) : val(v), next(nullptr) {}
+};
+
+void print(Node* head) {
+    for (Node* n = head; n != nullptr; n = n->next) {
+        cout << n->val;
+        if (n->next) cout << " -> ";
+    }
+    cout << endl;
+}
+
+int main() {
+    Node* head = new Node(1);
+    head->next = new Node(2);
+    head->next->next = new Node(3);
+    head->next->next->next = new Node(4);
+
+    cout << "Initial: "; print(head);
+
+    // Insert at front
+    Node* newHead = new Node(0);
+    newHead->next = head;
+    head = newHead;
+    cout << "After insert: "; print(head);
+
+    return 0;
+}
 `,
   },
 ]

@@ -4,15 +4,20 @@ import './Toolbar.css'
 
 const LANGUAGES = [
   { value: 'python', label: 'Python' },
+  { value: 'java',   label: 'Java'   },
+  { value: 'cpp',    label: 'C++'    },
 ]
 
 function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoadPreset }) {
+  // Only show presets that match the active language (or have no lang tag)
+  const visiblePresets = PRESETS.filter(p => !p.lang || p.lang === language)
+
   const handlePreset = (e) => {
     const idx = Number(e.target.value)
-    if (!isNaN(idx) && PRESETS[idx] && !PRESETS[idx].disabled) {
-      onLoadPreset(PRESETS[idx].code)
+    if (!isNaN(idx) && visiblePresets[idx] && !visiblePresets[idx].disabled) {
+      onLoadPreset(visiblePresets[idx].code)
     }
-    e.target.value = ''   // reset so same preset can be re-selected
+    e.target.value = ''
   }
 
   return (
@@ -22,15 +27,15 @@ function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoad
       </div>
 
       <div className="toolbar-center">
-        {/* presets */}
+        {/* presets — filtered by current language */}
         <select className="lang-select preset-select" defaultValue="" onChange={handlePreset}>
           <option value="" disabled>Examples…</option>
-          {PRESETS.map((p, i) => (
+          {visiblePresets.map((p, i) => (
             <option key={i} value={i} disabled={p.disabled}>{p.label}</option>
           ))}
         </select>
 
-        {/* language */}
+        {/* language switcher */}
         <select
           className="lang-select"
           value={language}

@@ -1,10 +1,13 @@
 """
-Safe Python code executor.
-Runs user code in a subprocess with a hard timeout so the main server
-process is never blocked or crashed by user code.
+Multi-language code executor.
+Each language runs in a subprocess with a hard timeout.
 """
+import os
+import re
 import subprocess
 import sys
+import shutil
+import tempfile
 import textwrap
 from dataclasses import dataclass
 
@@ -16,7 +19,8 @@ class ExecutionResult:
     exit_code: int
 
 
-# Modules that must not be importable in user code
+# ── Python sandbox ─────────────────────────────────────────────────────── #
+
 _BLOCKED_IMPORTS = {
     "os", "sys", "subprocess", "shutil", "pathlib",
     "socket", "requests", "urllib", "http",
@@ -42,16 +46,13 @@ del _builtins, _blocked, _real_import
 """)
 
 
-def run_code(code: str, timeout: int = 10) -> ExecutionResult:
-    """Execute *code* in an isolated subprocess and return the result."""
+def run_python(code: str, timeout: int = 10) -> ExecutionResult:
+    """Execute Python code in an isolated subprocess."""
     full_code = _IMPORT_GUARD + "\n" + code
-
     try:
         proc = subprocess.run(
             [sys.executable, "-c", full_code],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
+            capture_output=True, text=True, timeout=timeout,
         )
         return ExecutionResult(
             output=proc.stdout,
@@ -59,10 +60,110 @@ def run_code(code: str, timeout: int = 10) -> ExecutionResult:
             exit_code=proc.returncode,
         )
     except subprocess.TimeoutExpired:
-        return ExecutionResult(
-            output="",
-            error=f"Execution timed out after {timeout} seconds.",
-            exit_code=1,
-        )
+        return ExecutionResult("", f"Execution timed out after {timeout} seconds.", 1)
     except Exception as exc:
-        return ExecutionResult(output="", error=str(exc), exit_code=1)
+        return ExecutionResult("", str(exc), 1)
+
+
+# keep old name as alias so tracer.py / other callers still work
+run_code = run_python
+
+
+# ── Java executor ──────────────────────────────────────────────────────── #
+
+def _detect_java_class(code: str) -> str:
+    """Return the public class name found in the code, defaulting to 'Main'."""
+    m = re.search(r'public\s+class\s+(\w+)', code)
+    return m.group(1) if m else 'Main'
+
+
+def run_java(code: str, timeout: int = 10) -> ExecutionResult:
+    """Compile and run Java code via javac / java."""
+    tmpdir = tempfile.mkdtemp()
+    try:
+        class_name = _detect_java_class(code)
+        src = os.path.join(tmpdir, f"{class_name}.java")
+        with open(src, 'w', encoding='utf-8') as f:
+            f.write(code)
+
+        # Compile
+        compile_proc = subprocess.run(
+            ['javac', src],
+            capture_output=True, text=True, timeout=20,
+        )
+        if compile_proc.returncode != 0:
+            return ExecutionResult("", compile_proc.stderr.strip(), 1)
+
+        # Run
+        run_proc = subprocess.run(
+            ['java', '-cp', tmpdir, class_name],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        return ExecutionResult(
+            output=run_proc.stdout,
+            error=run_proc.stderr.strip() or None,
+            exit_code=run_proc.returncode,
+        )
+    except FileNotFoundError:
+        return ExecutionResult(
+            "", "Java compiler (javac) not found. Please install a JDK and add it to PATH.", 1,
+        )
+    except subprocess.TimeoutExpired:
+        return ExecutionResult("", f"Execution timed out after {timeout} seconds.", 1)
+    except Exception as exc:
+        return ExecutionResult("", str(exc), 1)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+# ── C++ executor ───────────────────────────────────────────────────────── #
+
+def run_cpp(code: str, timeout: int = 10) -> ExecutionResult:
+    """Compile and run C++ code via g++."""
+    tmpdir = tempfile.mkdtemp()
+    try:
+        src = os.path.join(tmpdir, 'main.cpp')
+        exe = os.path.join(tmpdir, 'main')
+
+        with open(src, 'w', encoding='utf-8') as f:
+            f.write(code)
+
+        # Compile
+        compile_proc = subprocess.run(
+            ['g++', '-o', exe, src, '-std=c++17'],
+            capture_output=True, text=True, timeout=20,
+        )
+        if compile_proc.returncode != 0:
+            return ExecutionResult("", compile_proc.stderr.strip(), 1)
+
+        # Run
+        run_proc = subprocess.run(
+            [exe],
+            capture_output=True, text=True, timeout=timeout,
+        )
+        return ExecutionResult(
+            output=run_proc.stdout,
+            error=run_proc.stderr.strip() or None,
+            exit_code=run_proc.returncode,
+        )
+    except FileNotFoundError:
+        return ExecutionResult(
+            "", "C++ compiler (g++) not found. Please install GCC/MinGW and add it to PATH.", 1,
+        )
+    except subprocess.TimeoutExpired:
+        return ExecutionResult("", f"Execution timed out after {timeout} seconds.", 1)
+    except Exception as exc:
+        return ExecutionResult("", str(exc), 1)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+# ── router ─────────────────────────────────────────────────────────────── #
+
+def run_code_for_language(code: str, language: str, timeout: int = 10) -> ExecutionResult:
+    """Dispatch to the correct executor based on language."""
+    if language == 'java':
+        return run_java(code, timeout)
+    if language in ('cpp', 'c++'):
+        return run_cpp(code, timeout)
+    return run_python(code, timeout)
