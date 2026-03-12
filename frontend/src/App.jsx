@@ -33,14 +33,27 @@ function App() {
       const { data } = await executeCode(code, language)
       const lines = []
       if (data.output) {
-        lines.push(...data.output.split('\n').filter(Boolean).map(t => ({ type: 'output', text: t })))
+        lines.push(
+          ...data.output
+            .split('\n')
+            .filter(Boolean)
+            .map(t => ({ type: 'output', text: t }))
+        )
       }
       if (data.error) {
-        lines.push({ type: 'error', text: data.error })
+        lines.push(...data.error.split('\n').filter(Boolean).map(t => ({ type: 'error', text: t })))
       }
-      setConsoleOutput(lines.length ? lines : [{ type: 'info', text: 'No output.' }])
+      if (lines.length === 0) {
+        lines.push({ type: 'info', text: 'No output.' })
+      }
+      lines.push({
+        type: data.exit_code === 0 ? 'info' : 'error',
+        text: `Process exited with code ${data.exit_code}`,
+      })
+      setConsoleOutput(lines)
     } catch (err) {
-      setConsoleOutput([{ type: 'error', text: err.message }])
+      const msg = err.response?.data?.detail ?? err.message
+      setConsoleOutput([{ type: 'error', text: msg }])
     } finally {
       setIsRunning(false)
     }
