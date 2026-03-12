@@ -139,8 +139,9 @@
   border-bottom: 1px solid #30363d;
 }
 
-.trace-exception { color: #f85149; font-size: 0.78rem; margin-bottom: 6px; }
-.trace-return    { color: #d2a8ff; font-size: 0.78rem; margin-bottom: 6px; }
+.trace-exception  { color: #f85149; font-size: 0.78rem; margin-bottom: 6px; }
+.trace-return     { color: #d2a8ff; font-size: 0.78rem; margin-bottom: 6px; }
+.trace-clip-note  { color: #484f58; font-size: 0.72rem; text-align: center; padding: 4px 0; font-style: italic; }
 
 .trace-vars-grid {
   display: grid;

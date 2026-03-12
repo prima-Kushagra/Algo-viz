@@ -107,11 +107,12 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents }) {
 // ── recursion card ────────────────────────────────────────────────────── //
 
 function RecursionCard({ traceSteps, currentStep }) {
-  const callTree   = React.useMemo(() => buildCallTree(traceSteps),  [traceSteps])
-  const d3Tree     = React.useMemo(() => toD3Hierarchy(callTree),    [callTree])
-  const activeId   = currentStep
-    ? getActiveNodeId(callTree, currentStep.step)
-    : null
+  const callTree = React.useMemo(() => buildCallTree(traceSteps), [traceSteps])
+  const d3Tree   = React.useMemo(() => toD3Hierarchy(callTree),   [callTree])
+  const activeId = React.useMemo(
+    () => currentStep ? getActiveNodeId(callTree, currentStep.step) : null,
+    [callTree, currentStep]
+  )
 
   return (
     <div className="struct-card">

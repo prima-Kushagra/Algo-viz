@@ -111,6 +111,12 @@ function App() {
   // Sync editor highlight whenever index changes
   const highlightLine = currentStep?.line ?? null
 
+  // Memoized call stack — computed once per index change, shared by both consumers
+  const callStack = useMemo(
+    () => currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : [],
+    [traceSteps, currentIndex]
+  )
+
   // ── handlers ──────────────────────────────────────────────────────── //
   const goToIndex = useCallback((idx) => {
     const clamped = Math.max(0, Math.min(idx, traceSteps.length - 1))
@@ -243,7 +249,7 @@ function App() {
             currentStep={currentStep}
             dsaEvents={dsaEvents}
             traceSteps={traceSteps}
-            callStack={currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : []}
+            callStack={callStack}
           />
         }
         stepControls={
@@ -267,7 +273,7 @@ function App() {
             output={consoleOutput}
             traceSteps={traceSteps}
             dsaEvents={dsaEvents}
-            callStack={currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : []}
+            callStack={callStack}
             activeTab={activeTab}
             onTabChange={setActiveTab}
             onStepSelect={handleStepSelect}

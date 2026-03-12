@@ -96,6 +96,8 @@ function Console({ output, traceSteps, dsaEvents, callStack, activeTab, onTabCha
   )
 }
 
+const TRACE_WINDOW = 80   // rows shown either side of current step
+
 function TracePanel({ steps, onStepSelect, currentStepIndex }) {
   const activeRowRef = useRef(null)
 
@@ -106,25 +108,42 @@ function TracePanel({ steps, onStepSelect, currentStepIndex }) {
 
   const selectedStep = currentStepIndex >= 0 ? steps[currentStepIndex] : null
 
+  // Render only a window around the current step to avoid creating thousands of DOM nodes
+  const winStart = Math.max(0, currentStepIndex - TRACE_WINDOW)
+  const winEnd   = Math.min(steps.length - 1, currentStepIndex + TRACE_WINDOW)
+  const visible  = steps.slice(winStart, winEnd + 1)
+  const clipped  = steps.length > visible.length
+
   return (
     <div className="trace-panel">
       <div className="trace-list">
         {steps.length === 0 ? (
           <span className="console-empty">No trace available. Run code first.</span>
         ) : (
-          steps.map((s, idx) => (
-            <div
-              key={s.step}
-              ref={idx === currentStepIndex ? activeRowRef : null}
-              className={`trace-row trace-row--${s.event} ${idx === currentStepIndex ? 'selected' : ''}`}
-              onClick={() => onStepSelect(s)}
-            >
-              <span className="trace-step">#{s.step}</span>
-              <span className="trace-event">{s.event}</span>
-              <span className="trace-line">L{s.line}</span>
-              <span className="trace-fn">{s.function}</span>
-            </div>
-          ))
+          <>
+            {winStart > 0 && (
+              <div className="trace-clip-note">… {winStart} steps above …</div>
+            )}
+            {visible.map((s, i) => {
+              const idx = winStart + i
+              return (
+                <div
+                  key={s.step}
+                  ref={idx === currentStepIndex ? activeRowRef : null}
+                  className={`trace-row trace-row--${s.event} ${idx === currentStepIndex ? 'selected' : ''}`}
+                  onClick={() => onStepSelect(s)}
+                >
+                  <span className="trace-step">#{s.step}</span>
+                  <span className="trace-event">{s.event}</span>
+                  <span className="trace-line">L{s.line}</span>
+                  <span className="trace-fn">{s.function}</span>
+                </div>
+              )
+            })}
+            {winEnd < steps.length - 1 && (
+              <div className="trace-clip-note">… {steps.length - 1 - winEnd} steps below …</div>
+            )}
+          </>
         )}
       </div>
       {selectedStep && (

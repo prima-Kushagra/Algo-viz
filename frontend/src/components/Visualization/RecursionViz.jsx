@@ -1,35 +1,59 @@
 import React, { useRef, useEffect } from 'react'
 import * as d3 from 'd3'
 
-const NODE_R   = 20
-const V_GAP    = 64   // vertical gap between levels
-const MARGIN   = { top: 28, right: 20, bottom: 16, left: 20 }
+const NODE_R = 20
+const V_GAP  = 64
+const MARGIN = { top: 28, right: 20, bottom: 16, left: 20 }
 
-function nodeColor(d, activeId) {
-  const n = d.data._node
-  if (n.id === activeId)                return '#3fb950'   // active call   – green
-  if (n.returnStep !== null)            return '#1f6feb'   // completed      – blue
-  if (n.callStep >= 0 && n.returnStep === null) return '#484f58'  // pending – gray
+// ── color helpers ──────────────────────────────────────────────────────── //
+
+function nodeColor(node, activeId) {
+  if (node.id === activeId)                              return '#3fb950'
+  if (node.returnStep !== null)                          return '#1f6feb'
+  if (node.callStep >= 0 && node.returnStep === null)    return '#484f58'
   return '#21262d'
 }
 
-function nodeStroke(d, activeId) {
-  const n = d.data._node
-  if (n.id === activeId)     return '#3fb950'
-  if (n.returnStep !== null) return '#58a6ff'
+function nodeStroke(node, activeId) {
+  if (node.id === activeId)     return '#3fb950'
+  if (node.returnStep !== null) return '#58a6ff'
   return '#484f58'
 }
 
-function RecursionViz({ tree, activeId }) {
-  const svgRef       = useRef(null)
-  const containerRef = useRef(null)
+/**
+ * Pre-compute the set of node IDs that lie on the path from the root
+ * to the active node (inclusive). Uses d3-hierarchy parent links — O(depth).
+ * Result is used for O(1) ancestor checks when styling edges.
+ */
+function buildAncestorSet(d3Root, activeId) {
+  const set = new Set()
+  if (activeId === null || !d3Root) return set
 
+  let target = null
+  d3Root.each(d => { if (d.data._node.id === activeId) target = d })
+  if (!target) return set
+
+  let cur = target
+  while (cur) {
+    set.add(cur.data._node.id)
+    cur = cur.parent
+  }
+  return set
+}
+
+// ── component ──────────────────────────────────────────────────────────── //
+
+function RecursionViz({ tree, activeId }) {
+  const svgRef    = useRef(null)
+  const d3RootRef = useRef(null)   // persists the laid-out d3 hierarchy between effects
+
+  // ── Effect 1: rebuild SVG structure only when `tree` changes ─────────── //
   useEffect(() => {
     if (!tree || !svgRef.current) return
 
-    const root    = d3.hierarchy(tree)
-    const leaves  = root.leaves().length
-    const depth   = root.height
+    const root   = d3.hierarchy(tree)
+    const leaves = root.leaves().length
+    const depth  = root.height
 
     const iW = Math.max(leaves * 56, 260)
     const iH = (depth + 1) * V_GAP
@@ -37,42 +61,27 @@ function RecursionViz({ tree, activeId }) {
     const H  = iH + MARGIN.top  + MARGIN.bottom
 
     d3.tree().size([iW, iH])(root)
+    d3RootRef.current = root                        // store for color-only updates
 
     const svg = d3.select(svgRef.current).attr('width', W).attr('height', H)
     svg.selectAll('*').remove()
 
     const g = svg.append('g').attr('transform', `translate(${MARGIN.left},${MARGIN.top})`)
 
-    // edges – highlight path to active node
+    // edges
     g.selectAll('.link')
       .data(root.links()).join('path').attr('class', 'link')
       .attr('d', d3.linkVertical().x(d => d.x).y(d => d.y))
       .attr('fill', 'none')
-      .attr('stroke', l => {
-        const isOnPath = l.target.data._node.id === activeId ||
-          isAncestorOfActive(l.source.data._node, activeId)
-        return isOnPath ? '#3fb950' : '#30363d'
-      })
-      .attr('stroke-width', l => {
-        const isOnPath = l.target.data._node.id === activeId ||
-          isAncestorOfActive(l.source.data._node, activeId)
-        return isOnPath ? 2 : 1.2
-      })
-      .attr('opacity', l => {
-        return l.target.data._node.callStep >= 0 ? 1 : 0.3
-      })
+      .attr('stroke-width', 1.2)
+      .attr('opacity', l => l.target.data._node.callStep >= 0 ? 1 : 0.3)
 
-    // nodes
+    // node groups
     const node = g.selectAll('.rec-node')
       .data(root.descendants()).join('g').attr('class', 'rec-node')
       .attr('transform', d => `translate(${d.x},${d.y})`)
 
     node.append('circle').attr('r', NODE_R)
-      .attr('fill',         d => nodeColor(d, activeId))
-      .attr('stroke',       d => nodeStroke(d, activeId))
-      .attr('stroke-width', d => d.data._node.id === activeId ? 2.5 : 1.5)
-
-    // call label inside node
     node.append('text').attr('class', 'call-lbl')
       .attr('text-anchor', 'middle').attr('dy', '-0.15em')
       .text(d => d.data._node.name === '<program>' ? '·' : d.data._node.name)
@@ -80,7 +89,6 @@ function RecursionViz({ tree, activeId }) {
       .style('font-size', '9px').style('font-weight', '700')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    // arg values inside node
     node.append('text').attr('class', 'arg-lbl')
       .attr('text-anchor', 'middle').attr('dy', '0.9em')
       .text(d => {
@@ -94,7 +102,6 @@ function RecursionViz({ tree, activeId }) {
       .style('font-size', '8px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    // return value below node
     node.filter(d => d.data._node.returnValue !== null && d.data._node.returnValue !== undefined)
       .append('text').attr('class', 'ret-lbl')
       .attr('text-anchor', 'middle').attr('y', NODE_R + 13)
@@ -103,27 +110,44 @@ function RecursionViz({ tree, activeId }) {
       .style('font-size', '9px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-  }, [tree, activeId])
+  }, [tree])  // ← structural rebuild only when tree changes
+
+  // ── Effect 2: update colors only when `activeId` changes ─────────────── //
+  useEffect(() => {
+    if (!svgRef.current || !d3RootRef.current) return
+
+    // Pre-compute ancestor set once — O(depth), then each check is O(1)
+    const ancestors = buildAncestorSet(d3RootRef.current, activeId)
+
+    const svg = d3.select(svgRef.current)
+
+    svg.selectAll('.link')
+      .attr('stroke', l => {
+        const onPath = ancestors.has(l.source.data._node.id) &&
+                       ancestors.has(l.target.data._node.id)
+        return onPath ? '#3fb950' : '#30363d'
+      })
+      .attr('stroke-width', l => {
+        const onPath = ancestors.has(l.source.data._node.id) &&
+                       ancestors.has(l.target.data._node.id)
+        return onPath ? 2 : 1.2
+      })
+
+    svg.selectAll('.rec-node circle')
+      .attr('fill',         d => nodeColor(d.data._node, activeId))
+      .attr('stroke',       d => nodeStroke(d.data._node, activeId))
+      .attr('stroke-width', d => d.data._node.id === activeId ? 2.5 : 1.5)
+
+  }, [activeId])  // ← color-only update, no SVG rebuild
 
   return (
-    <div className="viz-component" ref={containerRef} style={{ overflowX: 'auto' }}>
+    <div className="viz-component" style={{ overflowX: 'auto' }}>
       {!tree
         ? <span className="viz-empty-msg">no recursion detected</span>
         : <svg ref={svgRef} />
       }
     </div>
   )
-}
-
-/** Check if node is an ancestor of the active node (for edge highlighting). */
-function isAncestorOfActive(node, activeId) {
-  if (!node || activeId === null) return false
-  function check(n) {
-    if (!n) return false
-    if (n.id === activeId) return true
-    return n.children.some(check)
-  }
-  return check(node)
 }
 
 export default RecursionViz
