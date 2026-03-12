@@ -4,11 +4,10 @@ import Editor from './components/Editor/Editor'
 import Visualization from './components/Visualization/Visualization'
 import Console from './components/Console/Console'
 import Toolbar from './components/Toolbar/Toolbar'
-import { executeCode } from './services/api'
+import { executeCode, traceCode } from './services/api'
 import './App.css'
 
-const DEFAULT_CODE = `# Write your algorithm here
-def bubble_sort(arr):
+const DEFAULT_CODE = `def bubble_sort(arr):
     n = len(arr)
     for i in range(n):
         for j in range(n - i - 1):
@@ -16,7 +15,7 @@ def bubble_sort(arr):
                 arr[j], arr[j + 1] = arr[j + 1], arr[j]
     return arr
 
-result = bubble_sort([64, 34, 25, 12, 22, 11, 90])
+result = bubble_sort([5, 3, 8, 1, 9])
 print(result)
 `
 
@@ -25,32 +24,52 @@ function App() {
   const [language, setLanguage] = useState('python')
   const [consoleOutput, setConsoleOutput] = useState([])
   const [isRunning, setIsRunning] = useState(false)
+  const [traceSteps, setTraceSteps] = useState([])
+  const [activeTab, setActiveTab] = useState('console') // 'console' | 'trace'
+  const [highlightLine, setHighlightLine] = useState(null)
 
   const handleRun = async () => {
     setIsRunning(true)
     setConsoleOutput([{ type: 'info', text: '▶ Running...' }])
+    setTraceSteps([])
+    setHighlightLine(null)
+
     try {
-      const { data } = await executeCode(code, language)
+      const [execRes, traceRes] = await Promise.all([
+        executeCode(code, language),
+        traceCode(code, language),
+      ])
+
+      // Console output
       const lines = []
-      if (data.output) {
+      if (execRes.data.output) {
         lines.push(
-          ...data.output
+          ...execRes.data.output
             .split('\n')
             .filter(Boolean)
             .map(t => ({ type: 'output', text: t }))
         )
       }
-      if (data.error) {
-        lines.push(...data.error.split('\n').filter(Boolean).map(t => ({ type: 'error', text: t })))
+      if (execRes.data.error) {
+        lines.push(
+          ...execRes.data.error
+            .split('\n')
+            .filter(Boolean)
+            .map(t => ({ type: 'error', text: t }))
+        )
       }
-      if (lines.length === 0) {
-        lines.push({ type: 'info', text: 'No output.' })
-      }
+      if (lines.length === 0) lines.push({ type: 'info', text: 'No output.' })
       lines.push({
-        type: data.exit_code === 0 ? 'info' : 'error',
-        text: `Process exited with code ${data.exit_code}`,
+        type: execRes.data.exit_code === 0 ? 'info' : 'error',
+        text: `Process exited with code ${execRes.data.exit_code}`,
       })
       setConsoleOutput(lines)
+
+      // Trace steps
+      if (traceRes.data.steps?.length) {
+        setTraceSteps(traceRes.data.steps)
+        setActiveTab('trace')
+      }
     } catch (err) {
       const msg = err.response?.data?.detail ?? err.message
       setConsoleOutput([{ type: 'error', text: msg }])
@@ -59,7 +78,15 @@ function App() {
     }
   }
 
-  const handleClear = () => setConsoleOutput([])
+  const handleClear = () => {
+    setConsoleOutput([])
+    setTraceSteps([])
+    setHighlightLine(null)
+  }
+
+  const handleStepSelect = (step) => {
+    setHighlightLine(step.line)
+  }
 
   return (
     <div className="app">
@@ -71,9 +98,24 @@ function App() {
         isRunning={isRunning}
       />
       <AppLayout
-        editor={<Editor code={code} language={language} onChange={setCode} />}
+        editor={
+          <Editor
+            code={code}
+            language={language}
+            onChange={setCode}
+            highlightLine={highlightLine}
+          />
+        }
         visualization={<Visualization />}
-        console={<Console output={consoleOutput} />}
+        console={
+          <Console
+            output={consoleOutput}
+            traceSteps={traceSteps}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            onStepSelect={handleStepSelect}
+          />
+        }
       />
     </div>
   )

@@ -30,6 +30,21 @@
   border-radius: 4px;
 }
 
+.editor-trace-badge {
+  font-size: 0.72rem;
+  color: #3fb950;
+  background: #1a3a1a;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+
+/* Monaco line highlight injected via deltaDecorations */
+:global(.trace-line-highlight) {
+  background: rgba(63, 185, 80, 0.15) !important;
+  border-left: 2px solid #3fb950;
+}
+
 .editor-body {
   flex: 1;
   overflow: hidden;

@@ -1,32 +1,112 @@
 import React, { useEffect, useRef } from 'react'
 import './Console.css'
 
-function Console({ output }) {
+function Console({ output, traceSteps, activeTab, onTabChange, onStepSelect }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [output])
+    if (activeTab === 'console') {
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [output, activeTab])
 
   return (
     <div className="console-wrap">
       <div className="console-header">
-        <span className="console-label">console</span>
-        <span className="console-count">{output.length} line{output.length !== 1 ? 's' : ''}</span>
+        <div className="console-tabs">
+          <button
+            className={`console-tab ${activeTab === 'console' ? 'active' : ''}`}
+            onClick={() => onTabChange('console')}
+          >
+            console
+          </button>
+          <button
+            className={`console-tab ${activeTab === 'trace' ? 'active' : ''}`}
+            onClick={() => onTabChange('trace')}
+          >
+            trace {traceSteps.length > 0 && <span className="tab-badge">{traceSteps.length}</span>}
+          </button>
+        </div>
       </div>
-      <div className="console-body">
-        {output.length === 0 ? (
-          <span className="console-empty">Run code to see output here.</span>
+
+      {activeTab === 'console' && (
+        <div className="console-body">
+          {output.length === 0 ? (
+            <span className="console-empty">Run code to see output here.</span>
+          ) : (
+            output.map((line, i) => (
+              <div key={i} className={`console-line console-line--${line.type}`}>
+                <span className="console-prefix">{line.type === 'error' ? '✖' : '›'}</span>
+                <span className="console-text">{line.text}</span>
+              </div>
+            ))
+          )}
+          <div ref={bottomRef} />
+        </div>
+      )}
+
+      {activeTab === 'trace' && (
+        <TracePanel steps={traceSteps} onStepSelect={onStepSelect} />
+      )}
+    </div>
+  )
+}
+
+function TracePanel({ steps, onStepSelect }) {
+  const [selected, setSelected] = React.useState(null)
+
+  const handleClick = (step) => {
+    setSelected(step.step)
+    onStepSelect(step)
+  }
+
+  const selectedStep = steps.find(s => s.step === selected)
+
+  return (
+    <div className="trace-panel">
+      <div className="trace-list">
+        {steps.length === 0 ? (
+          <span className="console-empty">No trace available. Run code first.</span>
         ) : (
-          output.map((line, i) => (
-            <div key={i} className={`console-line console-line--${line.type}`}>
-              <span className="console-prefix">{line.type === 'error' ? '✖' : '›'}</span>
-              <span className="console-text">{line.text}</span>
+          steps.map(s => (
+            <div
+              key={s.step}
+              className={`trace-row trace-row--${s.event} ${selected === s.step ? 'selected' : ''}`}
+              onClick={() => handleClick(s)}
+            >
+              <span className="trace-step">#{s.step}</span>
+              <span className="trace-event">{s.event}</span>
+              <span className="trace-line">L{s.line}</span>
+              <span className="trace-fn">{s.function}</span>
             </div>
           ))
         )}
-        <div ref={bottomRef} />
       </div>
+      {selectedStep && (
+        <div className="trace-vars">
+          <div className="trace-vars-title">
+            Step {selectedStep.step} · {selectedStep.event} · {selectedStep.function} · line {selectedStep.line}
+          </div>
+          {selectedStep.exception && (
+            <div className="trace-exception">⚠ {selectedStep.exception}</div>
+          )}
+          {selectedStep.return_value !== null && selectedStep.return_value !== undefined && (
+            <div className="trace-return">↩ return: {JSON.stringify(selectedStep.return_value)}</div>
+          )}
+          <div className="trace-vars-grid">
+            {Object.keys(selectedStep.variables).length === 0 ? (
+              <span className="trace-vars-empty">No local variables</span>
+            ) : (
+              Object.entries(selectedStep.variables).map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <span className="var-name">{k}</span>
+                  <span className="var-value">{JSON.stringify(v)}</span>
+                </React.Fragment>
+              ))
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
