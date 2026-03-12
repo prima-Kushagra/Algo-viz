@@ -206,7 +206,7 @@ Sorting visualization works.
 ------------------------------------------------------------
 
 PHASE 8 – ADVANCED DATA STRUCTURES
-status: pending
+status: complete
 
 Goal:
 Add complex structure visualizations.

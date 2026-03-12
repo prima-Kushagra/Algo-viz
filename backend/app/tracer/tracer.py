@@ -60,6 +60,16 @@ def _safe_repr(value: Any, depth: int = 0) -> Any:
             result["truncated"] = len(value) - _MAX_ITEMS
         return result
 
+    # Class instance – serialise via __dict__ (covers Node, BST, Graph objects)
+    if hasattr(value, "__dict__") and not isinstance(value, type):
+        cls_name = type(value).__name__
+        attrs = {
+            k: _safe_repr(v, depth + 1)
+            for k, v in list(vars(value).items())[:_MAX_ITEMS]
+            if not k.startswith("__")
+        }
+        return {"__type__": "object", "__class__": cls_name, **attrs}
+
     # Fallback: use repr, capped
     r = repr(value)
     return r[:_MAX_STR] + "…" if len(r) > _MAX_STR else r

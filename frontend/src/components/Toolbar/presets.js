@@ -76,6 +76,96 @@ print(arr)
 `,
   },
   {
+    label: '── Trees & Graphs ──',
+    disabled: true,
+  },
+  {
+    label: 'Binary Search Tree',
+    code: `class Node:
+    def __init__(self, val):
+        self.val = val
+        self.left = None
+        self.right = None
+
+def insert(root, val):
+    if root is None:
+        return Node(val)
+    if val < root.val:
+        root.left = insert(root.left, val)
+    else:
+        root.right = insert(root.right, val)
+    return root
+
+def inorder(root, result):
+    if root:
+        inorder(root.left, result)
+        result.append(root.val)
+        inorder(root.right, result)
+
+root = None
+for val in [5, 3, 7, 1, 4, 6, 8]:
+    root = insert(root, val)
+
+result = []
+inorder(root, result)
+print("Inorder:", result)
+`,
+  },
+  {
+    label: 'BFS (Graph)',
+    code: `from collections import deque
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': ['F'],
+    'F': []
+}
+
+def bfs(graph, start):
+    visited = []
+    queue = deque([start])
+    seen = set([start])
+    while queue:
+        node = queue.popleft()
+        visited.append(node)
+        for neighbor in graph[node]:
+            if neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(neighbor)
+    return visited
+
+result = bfs(graph, 'A')
+print("BFS order:", result)
+`,
+  },
+  {
+    label: 'DFS (Graph)',
+    code: `graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': ['F'],
+    'F': []
+}
+
+def dfs(graph, node, visited=None):
+    if visited is None:
+        visited = []
+    visited.append(node)
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            dfs(graph, neighbor, visited)
+    return visited
+
+result = dfs(graph, 'A')
+print("DFS order:", result)
+`,
+  },
+  {
     label: '── Data Structures ──',
     disabled: true,
   },

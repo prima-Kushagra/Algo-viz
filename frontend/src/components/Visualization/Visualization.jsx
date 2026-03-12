@@ -4,8 +4,11 @@ import StackViz      from './StackViz'
 import QueueViz      from './QueueViz'
 import LinkedListViz from './LinkedListViz'
 import SortViz       from './SortViz'
+import TreeViz       from './TreeViz'
+import GraphViz      from './GraphViz'
 import { extractLists, detectType, getHighlight } from './engine/stateExtractor'
 import { isSortTarget, getSortingContext }         from './engine/sortingContext'
+import { tryExtractTree, tryExtractGraph }         from './engine/treeExtractor'
 import './Visualization.css'
 
 const TYPE_LABEL = {
@@ -14,32 +17,56 @@ const TYPE_LABEL = {
   stack:  'Stack',
   queue:  'Queue',
   list:   'Linked List',
+  tree:   'Binary Tree',
+  graph:  'Graph',
 }
-
 const TYPE_COLOR = {
-  sort:  '#e3b341',
-  array: '#d2a8ff',
-  stack: '#58a6ff',
-  queue: '#ffa657',
-  list:  '#3fb950',
+  sort:   '#e3b341',
+  array:  '#d2a8ff',
+  stack:  '#58a6ff',
+  queue:  '#ffa657',
+  list:   '#3fb950',
+  tree:   '#79c0ff',
+  graph:  '#ff7b72',
 }
 
-// Legend shown only for sort viz
 function SortLegend() {
   return (
     <div className="sort-legend">
-      <span className="sl-item" style={{ color: '#1f6feb' }}>▪ default</span>
-      <span className="sl-item" style={{ color: '#e3b341' }}>▪ comparing</span>
-      <span className="sl-item" style={{ color: '#d2a8ff' }}>▪ swapping</span>
-      <span className="sl-item" style={{ color: '#3fb950' }}>▪ sorted</span>
+      <span className="sl-item" style={{ color: '#1f6feb'  }}>▪ default</span>
+      <span className="sl-item" style={{ color: '#e3b341'  }}>▪ comparing</span>
+      <span className="sl-item" style={{ color: '#d2a8ff'  }}>▪ swapping</span>
+      <span className="sl-item" style={{ color: '#3fb950'  }}>▪ sorted</span>
     </div>
   )
 }
 
-function StructureCard({ name, type, items, currentStep, dsaEvents }) {
+// ── per-variable classifier ───────────────────────────────────────────── //
+
+function classifyVariable(name, rawVal, items, dsaEvents) {
+  // Tree: has object with left/right
+  if (tryExtractTree(rawVal)) return 'tree'
+  // Graph: dict whose values are all lists
+  if (tryExtractGraph(rawVal)) return 'graph'
+  // Sort target
+  if (items && isSortTarget(name, dsaEvents)) return 'sort'
+  // List-based DS
+  if (items) return detectType(name, dsaEvents)
+  return null
+}
+
+// ── card ──────────────────────────────────────────────────────────────── //
+
+function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents }) {
   let vizNode
 
-  if (type === 'sort') {
+  if (type === 'tree') {
+    const tree = tryExtractTree(rawVal)
+    vizNode = <TreeViz tree={tree} />
+  } else if (type === 'graph') {
+    const graph = tryExtractGraph(rawVal)
+    vizNode = <GraphViz graph={graph} />
+  } else if (type === 'sort') {
     const { swapIndices, compareIndices, sortedFrom } =
       getSortingContext(name, items, currentStep, dsaEvents)
     vizNode = (
@@ -62,9 +89,9 @@ function StructureCard({ name, type, items, currentStep, dsaEvents }) {
       <div className="struct-card-header">
         <span className="struct-var">{name}</span>
         <span className="struct-type" style={{ color: TYPE_COLOR[type] }}>
-          {TYPE_LABEL[type]}
+          {TYPE_LABEL[type] ?? type}
         </span>
-        <span className="struct-len">[{items.length}]</span>
+        {items && <span className="struct-len">[{items.length}]</span>}
       </div>
       {type === 'sort' && <SortLegend />}
       <div className="struct-card-body">{vizNode}</div>
@@ -72,9 +99,30 @@ function StructureCard({ name, type, items, currentStep, dsaEvents }) {
   )
 }
 
+// ── main panel ────────────────────────────────────────────────────────── //
+
 function Visualization({ currentStep, dsaEvents }) {
-  const lists   = extractLists(currentStep?.variables)
-  const entries = Object.entries(lists)
+  const variables = currentStep?.variables ?? {}
+
+  // Collect all renderable variables
+  const cards = []
+  for (const [name, rawVal] of Object.entries(variables)) {
+    // Skip class definitions (type objects)
+    if (rawVal && typeof rawVal === 'object' && rawVal.__type__ === 'object' &&
+        rawVal.__class__ === 'type') continue
+
+    // Try list first
+    const items = (() => {
+      if (Array.isArray(rawVal)) return rawVal
+      if (rawVal && rawVal.__type__ === 'list') return rawVal.values ?? []
+      return null
+    })()
+
+    const type = classifyVariable(name, rawVal, items, dsaEvents)
+    if (!type) continue
+
+    cards.push({ name, type, rawVal, items })
+  }
 
   return (
     <div className="viz-wrap">
@@ -94,26 +142,20 @@ function Visualization({ currentStep, dsaEvents }) {
             <p>to visualize data structures here.</p>
           </div>
         )}
-
-        {currentStep && entries.length === 0 && (
-          <div className="viz-idle"><p>No list variables at this step.</p></div>
+        {currentStep && cards.length === 0 && (
+          <div className="viz-idle"><p>No visualizable variables at this step.</p></div>
         )}
-
-        {entries.map(([name, items]) => {
-          const type = isSortTarget(name, dsaEvents)
-            ? 'sort'
-            : detectType(name, dsaEvents)
-          return (
-            <StructureCard
-              key={name}
-              name={name}
-              type={type}
-              items={items}
-              currentStep={currentStep}
-              dsaEvents={dsaEvents}
-            />
-          )
-        })}
+        {cards.map(({ name, type, rawVal, items }) => (
+          <StructureCard
+            key={name}
+            name={name}
+            type={type}
+            rawVal={rawVal}
+            items={items}
+            currentStep={currentStep}
+            dsaEvents={dsaEvents}
+          />
+        ))}
       </div>
     </div>
   )
