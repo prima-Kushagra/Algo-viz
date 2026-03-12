@@ -131,7 +131,7 @@ function RecursionCard({ traceSteps, currentStep }) {
 
 // ── main panel ────────────────────────────────────────────────────────── //
 
-function Visualization({ currentStep, dsaEvents, traceSteps, callStack }) {
+function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language }) {
   const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory'
   const variables = currentStep?.variables ?? {}
 
@@ -187,8 +187,19 @@ function Visualization({ currentStep, dsaEvents, traceSteps, callStack }) {
         <div className="viz-body">
           {!currentStep && !hasRecursion && (
             <div className="viz-idle">
-              <p>Select a trace step or DSA event</p>
-              <p>to visualize data structures here.</p>
+              {language && language !== 'python' ? (
+                <>
+                  <p>Visualization is Python-only.</p>
+                  <p style={{ color: '#484f58', fontSize: '0.75rem', marginTop: 4 }}>
+                    Switch to Python to see step-by-step tracing.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>Select a trace step or DSA event</p>
+                  <p>to visualize data structures here.</p>
+                </>
+              )}
             </div>
           )}
 

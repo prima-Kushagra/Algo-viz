@@ -270,6 +270,7 @@ function App() {
               dsaEvents={dsaEvents}
               traceSteps={traceSteps}
               callStack={callStack}
+              language={language}
             />
           </ErrorBoundary>
         }
