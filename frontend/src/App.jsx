@@ -167,6 +167,7 @@ function App() {
             currentStep={currentStep}
             dsaEvents={dsaEvents}
             traceSteps={traceSteps}
+            callStack={currentIndex >= 0 ? getCallStackAtIndex(traceSteps, currentIndex) : []}
           />
         }
         stepControls={

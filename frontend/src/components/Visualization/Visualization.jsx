@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import ArrayViz      from './ArrayViz'
 import StackViz      from './StackViz'
 import QueueViz      from './QueueViz'
@@ -11,6 +11,7 @@ import { extractLists, detectType, getHighlight } from './engine/stateExtractor'
 import { isSortTarget, getSortingContext }         from './engine/sortingContext'
 import { tryExtractTree, tryExtractGraph }         from './engine/treeExtractor'
 import { buildCallTree, toD3Hierarchy, getActiveNodeId, detectRecursiveFns } from './engine/recursionEngine'
+import MemoryPanel from '../Memory/MemoryPanel'
 import './Visualization.css'
 
 const TYPE_LABEL = {
@@ -129,7 +130,8 @@ function RecursionCard({ traceSteps, currentStep }) {
 
 // ── main panel ────────────────────────────────────────────────────────── //
 
-function Visualization({ currentStep, dsaEvents, traceSteps }) {
+function Visualization({ currentStep, dsaEvents, traceSteps, callStack }) {
+  const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory'
   const variables = currentStep?.variables ?? {}
 
   // Detect recursive functions
@@ -166,34 +168,46 @@ function Visualization({ currentStep, dsaEvents, traceSteps }) {
             step {currentStep.step} · L{currentStep.line}
           </span>
         )}
+        <div className="viz-mode-tabs">
+          <button
+            className={`viz-mode-btn ${viewMode === 'structures' ? 'active' : ''}`}
+            onClick={() => setViewMode('structures')}
+          >DS</button>
+          <button
+            className={`viz-mode-btn ${viewMode === 'memory' ? 'active' : ''}`}
+            onClick={() => setViewMode('memory')}
+          >Mem</button>
+        </div>
       </div>
 
-      <div className="viz-body">
-        {!currentStep && !hasRecursion && (
-          <div className="viz-idle">
-            <p>Select a trace step or DSA event</p>
-            <p>to visualize data structures here.</p>
-          </div>
-        )}
+      {viewMode === 'memory' ? (
+        <MemoryPanel currentStep={currentStep} callStack={callStack} />
+      ) : (
+        <div className="viz-body">
+          {!currentStep && !hasRecursion && (
+            <div className="viz-idle">
+              <p>Select a trace step or DSA event</p>
+              <p>to visualize data structures here.</p>
+            </div>
+          )}
 
-        {/* Recursion tree — always visible once detected */}
-        {hasRecursion && (
-          <RecursionCard traceSteps={traceSteps} currentStep={currentStep} />
-        )}
+          {hasRecursion && (
+            <RecursionCard traceSteps={traceSteps} currentStep={currentStep} />
+          )}
 
-        {/* Variable cards */}
-        {currentStep && cards.map(({ name, type, rawVal, items }) => (
-          <StructureCard
-            key={name}
-            name={name}
-            type={type}
-            rawVal={rawVal}
-            items={items}
-            currentStep={currentStep}
-            dsaEvents={dsaEvents}
-          />
-        ))}
-      </div>
+          {currentStep && cards.map(({ name, type, rawVal, items }) => (
+            <StructureCard
+              key={name}
+              name={name}
+              type={type}
+              rawVal={rawVal}
+              items={items}
+              currentStep={currentStep}
+              dsaEvents={dsaEvents}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

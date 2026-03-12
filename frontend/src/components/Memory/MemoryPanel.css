@@ -1,0 +1,196 @@
+.mem-idle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #484f58;
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 24px;
+}
+
+/* ── two-column layout ──────────────────────────── */
+.mem-panel {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mem-divider {
+  width: 1px;
+  background: #30363d;
+  flex-shrink: 0;
+}
+
+.mem-col {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mem-col-stack { flex: 0 0 44%; }
+.mem-col-heap  { flex: 1; }
+
+.mem-col-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.mem-col-sub {
+  font-size: 0.68rem;
+  color: #484f58;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.mem-col-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+/* ── stack frame ────────────────────────────────── */
+.mem-frame {
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.mem-frame.top {
+  border-color: #58a6ff;
+}
+
+.mem-frame-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+
+.mem-frame.top .mem-frame-header { border-bottom-color: #58a6ff; }
+
+.mem-frame-fn {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+.mem-frame.top .mem-frame-fn { color: #58a6ff; }
+
+.mem-frame-line {
+  font-size: 0.68rem;
+  color: #484f58;
+  font-family: 'Fira Code', Consolas, monospace;
+}
+
+.mem-frame-empty {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  color: #484f58;
+}
+
+/* ── variable row ───────────────────────────────── */
+.mem-var-list {
+  padding: 4px 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mem-var {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.75rem;
+}
+
+.mv-name { color: #79c0ff; min-width: 60px; }
+.mv-eq   { color: #8b949e; }
+.mv-val  { color: #e6edf3; }
+
+.mv-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+}
+
+.mv-ref-arrow { font-size: 0.8rem; }
+.mv-ref-id    { font-weight: 700; }
+.mv-ref-type  { opacity: 0.7; }
+
+/* ── stack bottom marker ────────────────────────── */
+.mem-stack-bottom {
+  text-align: center;
+  font-size: 0.68rem;
+  color: #30363d;
+  font-family: 'Fira Code', Consolas, monospace;
+  padding: 2px 0;
+}
+
+/* ── heap object ────────────────────────────────── */
+.heap-obj {
+  border: 1px solid;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.heap-obj-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-bottom: 1px solid #30363d;
+}
+
+.heap-id {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.heap-type {
+  font-size: 0.68rem;
+  color: #8b949e;
+  text-transform: lowercase;
+}
+
+.heap-display {
+  padding: 4px 8px 6px;
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.75rem;
+  color: #e6edf3;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.mem-heap-empty {
+  color: #484f58;
+  font-size: 0.78rem;
+  padding: 8px 0;
+}
