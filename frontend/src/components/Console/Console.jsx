@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import DSAEvents from '../DSAEvents/DSAEvents'
 import './Console.css'
 
-function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStepSelect }) {
+function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStepSelect, currentStepIndex }) {
   const bottomRef = useRef(null)
 
   useEffect(() => {
@@ -58,7 +58,7 @@ function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStep
       )}
 
       {activeTab === 'trace' && (
-        <TracePanel steps={traceSteps} onStepSelect={onStepSelect} />
+        <TracePanel steps={traceSteps} onStepSelect={onStepSelect} currentStepIndex={currentStepIndex} />
       )}
 
       {activeTab === 'dsa' && (
@@ -68,15 +68,15 @@ function Console({ output, traceSteps, dsaEvents, activeTab, onTabChange, onStep
   )
 }
 
-function TracePanel({ steps, onStepSelect }) {
-  const [selected, setSelected] = React.useState(null)
+function TracePanel({ steps, onStepSelect, currentStepIndex }) {
+  const activeRowRef = useRef(null)
 
-  const handleClick = (step) => {
-    setSelected(step.step)
-    onStepSelect(step)
-  }
+  // Keep active row in view when slider/play changes the index
+  useEffect(() => {
+    activeRowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [currentStepIndex])
 
-  const selectedStep = steps.find(s => s.step === selected)
+  const selectedStep = currentStepIndex >= 0 ? steps[currentStepIndex] : null
 
   return (
     <div className="trace-panel">
@@ -84,11 +84,12 @@ function TracePanel({ steps, onStepSelect }) {
         {steps.length === 0 ? (
           <span className="console-empty">No trace available. Run code first.</span>
         ) : (
-          steps.map(s => (
+          steps.map((s, idx) => (
             <div
               key={s.step}
-              className={`trace-row trace-row--${s.event} ${selected === s.step ? 'selected' : ''}`}
-              onClick={() => handleClick(s)}
+              ref={idx === currentStepIndex ? activeRowRef : null}
+              className={`trace-row trace-row--${s.event} ${idx === currentStepIndex ? 'selected' : ''}`}
+              onClick={() => onStepSelect(s)}
             >
               <span className="trace-step">#{s.step}</span>
               <span className="trace-event">{s.event}</span>

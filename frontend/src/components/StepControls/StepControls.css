@@ -1,0 +1,107 @@
+.step-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  height: 42px;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+  border-bottom: 1px solid #30363d;
+  flex-shrink: 0;
+}
+
+/* ── transport ─────────────────────────────────── */
+.sc-transport {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.sc-btn {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font-size: 0.85rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s, color 0.1s;
+}
+
+.sc-btn:hover:not(:disabled) { background: #21262d; color: #e6edf3; }
+.sc-btn:disabled              { opacity: 0.3; cursor: not-allowed; }
+
+.sc-btn--play { font-size: 0.9rem; }
+.sc-btn--play.active { color: #3fb950; }
+
+/* ── slider ────────────────────────────────────── */
+.sc-slider-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sc-counter {
+  font-size: 0.72rem;
+  color: #8b949e;
+  white-space: nowrap;
+  font-family: 'Fira Code', Consolas, monospace;
+  min-width: 56px;
+  text-align: right;
+}
+
+.sc-track {
+  flex: 1;
+  position: relative;
+  height: 4px;
+  background: #30363d;
+  border-radius: 4px;
+}
+
+.sc-fill {
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  background: #58a6ff;
+  border-radius: 4px;
+  pointer-events: none;
+  transition: width 0.15s;
+}
+
+.sc-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  height: 4px;
+}
+
+/* ── speed ─────────────────────────────────────── */
+.sc-speed {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.sc-speed-btn {
+  background: none;
+  border: 1px solid transparent;
+  color: #8b949e;
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Fira Code', Consolas, monospace;
+  transition: all 0.1s;
+}
+
+.sc-speed-btn:hover  { color: #e6edf3; background: #21262d; }
+.sc-speed-btn.active { color: #58a6ff; border-color: #1f3a5f; background: #1f3a5f; }
