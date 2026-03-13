@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from app.tracer.tracer import Tracer, TraceStep
+from app.tracer.java_tracer import trace_java
 from app.tracer.dsa_detector import DSADetector, DSAEvent
 from app.core.config import MAX_EXEC_TIMEOUT
 
@@ -66,17 +67,21 @@ class TraceResponse(BaseModel):
 
 @router.post("/trace", response_model=TraceResponse)
 def trace_code(req: CodeRequest):
-    if req.language.lower() != "python":
-        return TraceResponse(
-            steps=[], total_steps=0, dsa_events=[],
-            error=None,   # not an error — tracing is Python-only by design
-        )
+    lang = req.language.lower()
+    capped = min(req.max_steps, 2000)
 
-    tracer = Tracer(
-        source_lines=req.code.splitlines(),
-        max_steps=min(req.max_steps, 2000),
-    )
-    steps, error = tracer.run(req.code)
+    if lang == "python":
+        tracer = Tracer(
+            source_lines=req.code.splitlines(),
+            max_steps=capped,
+        )
+        steps, error = tracer.run(req.code)
+
+    elif lang == "java":
+        steps, error = trace_java(req.code, max_steps=capped)
+
+    else:
+        return TraceResponse(steps=[], total_steps=0, dsa_events=[], error=None)
 
     detector = DSADetector()
     dsa_events = detector.detect(steps)

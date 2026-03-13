@@ -187,11 +187,11 @@ function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language
         <div className="viz-body">
           {!currentStep && !hasRecursion && (
             <div className="viz-idle">
-              {language && language !== 'python' ? (
+              {language && language !== 'python' && language !== 'java' ? (
                 <>
-                  <p>Visualization is Python-only.</p>
+                  <p>Visualization is not supported for this language.</p>
                   <p style={{ color: '#484f58', fontSize: '0.75rem', marginTop: 4 }}>
-                    Switch to Python to see step-by-step tracing.
+                    Switch to Python or Java to see step-by-step tracing.
                   </p>
                 </>
               ) : (
