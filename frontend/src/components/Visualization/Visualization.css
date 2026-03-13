@@ -81,7 +81,8 @@
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 8px;
-  overflow: hidden;
+  /* overflow visible so inner scroll containers work properly */
+  overflow: visible;
 }
 
 .struct-card-header {
@@ -91,6 +92,10 @@
   padding: 6px 12px;
   border-bottom: 1px solid #30363d;
   background: #0d1117;
+  border-radius: 8px 8px 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .struct-var {
@@ -117,12 +122,18 @@
 .struct-card-body {
   padding: 12px;
   overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
 }
 
 /* ── shared viz primitives ──────────────────────── */
 .viz-component {
-  display: flex;
-  align-items: flex-start;
+  display: block;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
 }
 
 .viz-component svg {

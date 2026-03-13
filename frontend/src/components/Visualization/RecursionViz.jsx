@@ -105,7 +105,16 @@ function RecursionViz({ tree, activeId }) {
     node.filter(d => d.data._node.returnValue !== null && d.data._node.returnValue !== undefined)
       .append('text').attr('class', 'ret-lbl')
       .attr('text-anchor', 'middle').attr('y', NODE_R + 13)
-      .text(d => `→ ${JSON.stringify(d.data._node.returnValue)}`)
+      .text(d => {
+        const rv = d.data._node.returnValue
+        // For objects (e.g. BST nodes), show the class name or a short summary
+        if (rv && typeof rv === 'object') {
+          if (rv.__class__) return `→ ${rv.__class__}(${rv.val ?? ''})`
+          return `→ {...}`
+        }
+        const s = JSON.stringify(rv)
+        return `→ ${s.length > 16 ? s.slice(0, 16) + '…' : s}`
+      })
       .attr('fill', '#58a6ff')
       .style('font-size', '9px')
       .style('font-family', "'Fira Code', Consolas, monospace")
@@ -141,7 +150,7 @@ function RecursionViz({ tree, activeId }) {
   }, [activeId])  // ← color-only update, no SVG rebuild
 
   return (
-    <div className="viz-component" style={{ overflowX: 'auto' }}>
+    <div className="viz-component">
       {!tree
         ? <span className="viz-empty-msg">no recursion detected</span>
         : <svg ref={svgRef} />

@@ -80,7 +80,7 @@ function TreeViz({ tree, highlightVals }) {
   }, [tree, highlightVals])
 
   return (
-    <div className="viz-component" style={{ overflowX: 'auto' }}>
+    <div className="viz-component">
       {!tree
         ? <span className="viz-empty-msg">empty tree</span>
         : <svg ref={svgRef} />
