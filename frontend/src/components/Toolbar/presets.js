@@ -314,6 +314,66 @@ public class Main {
 }
 `,
   },
+  {
+    label: 'Merge Sort',
+    lang: 'java',
+    code: `import java.util.Arrays;
+
+public class Main {
+    static void merge(int[] arr, int l, int m, int r) {
+        int n1 = m - l + 1;
+        int n2 = r - m;
+        int[] L = new int[n1];
+        int[] R = new int[n2];
+        for (int i = 0; i < n1; i++) {
+            L[i] = arr[l + i];
+        }
+        for (int j = 0; j < n2; j++) {
+            R[j] = arr[m + 1 + j];
+        }
+        int i = 0;
+        int j = 0;
+        int k = l;
+        while (i < n1 && j < n2) {
+            if (L[i] <= R[j]) {
+                arr[k] = L[i];
+                k++;
+                i++;
+            } else {
+                arr[k] = R[j];
+                k++;
+                j++;
+            }
+        }
+        while (i < n1) {
+            arr[k] = L[i];
+            k++;
+            i++;
+        }
+        while (j < n2) {
+            arr[k] = R[j];
+            k++;
+            j++;
+        }
+    }
+
+    static void mergeSort(int[] arr, int l, int r) {
+        if (l < r) {
+            int m = (l + r) / 2;
+            mergeSort(arr, l, m);
+            mergeSort(arr, m + 1, r);
+            merge(arr, l, m, r);
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {38, 27, 43, 3, 9, 82, 10};
+        mergeSort(arr, 0, arr.length - 1);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+`,
+  },
   { label: '── Java: Trees & Algorithms ──', disabled: true, lang: 'java' },
   {
     label: 'Post-order Traversal',
@@ -472,6 +532,150 @@ public class Main {
         newHead.next = head;
         head = newHead;
         System.out.print("After insert at front: "); print(head);
+    }
+}
+`,
+  },
+
+  { label: '── Java: Medium DSA ──', disabled: true, lang: 'java' },
+  {
+    label: 'Valid Parentheses',
+    lang: 'java',
+    code: `import java.util.Stack;
+
+public class Main {
+    static boolean isValid(String s) {
+        Stack<Integer> stack = new Stack<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(' || c == '[' || c == '{') {
+                stack.push((int) c);
+            } else {
+                if (stack.isEmpty()) {
+                    return false;
+                }
+                int top = stack.pop();
+                if (c == ')' && top != '(') {
+                    return false;
+                }
+                if (c == ']' && top != '[') {
+                    return false;
+                }
+                if (c == '}' && top != '{') {
+                    return false;
+                }
+            }
+        }
+        return stack.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(isValid("({[]})")); // true
+        System.out.println(isValid("([)]"));   // false
+        System.out.println(isValid("{[]}"));   // true
+    }
+}
+`,
+  },
+  {
+    label: 'Queue via Two Stacks',
+    lang: 'java',
+    code: `import java.util.Stack;
+
+public class Main {
+    static void enqueue(Stack<Integer> inbox, int x) {
+        inbox.push(x);
+        System.out.println("enqueued " + x);
+    }
+
+    static int dequeue(Stack<Integer> inbox, Stack<Integer> outbox) {
+        if (outbox.isEmpty()) {
+            while (!inbox.isEmpty()) {
+                outbox.push(inbox.pop());
+            }
+        }
+        return outbox.pop();
+    }
+
+    public static void main(String[] args) {
+        Stack<Integer> inbox  = new Stack<>();
+        Stack<Integer> outbox = new Stack<>();
+
+        enqueue(inbox, 1);
+        enqueue(inbox, 2);
+        enqueue(inbox, 3);
+        System.out.println("dequeue: " + dequeue(inbox, outbox)); // 1
+        enqueue(inbox, 4);
+        System.out.println("dequeue: " + dequeue(inbox, outbox)); // 2
+        System.out.println("dequeue: " + dequeue(inbox, outbox)); // 3
+        System.out.println("dequeue: " + dequeue(inbox, outbox)); // 4
+    }
+}
+`,
+  },
+  {
+    label: 'Max Depth of Binary Tree',
+    lang: 'java',
+    code: `public class Main {
+    static class Node {
+        int val;
+        Node left, right;
+        Node(int v) { val = v; }
+    }
+
+    static int maxDepth(Node root) {
+        if (root == null) {
+            return 0;
+        }
+        int left   = maxDepth(root.left);
+        int right  = maxDepth(root.right);
+        int result = (left > right) ? left + 1 : right + 1;
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(3);
+        root.left = new Node(9);
+        root.right = new Node(20);
+        root.right.left  = new Node(15);
+        root.right.right = new Node(7);
+        System.out.println("Max depth: " + maxDepth(root)); // 3
+    }
+}
+`,
+  },
+  {
+    label: 'Sort Colors (Dutch Flag)',
+    lang: 'java',
+    code: `import java.util.Arrays;
+
+public class Main {
+    static void sortColors(int[] arr) {
+        int low  = 0;
+        int mid  = 0;
+        int high = arr.length - 1;
+        while (mid <= high) {
+            if (arr[mid] == 0) {
+                int tmp = arr[low];
+                arr[low] = arr[mid];
+                arr[mid] = tmp;
+                low++;
+                mid++;
+            } else if (arr[mid] == 1) {
+                mid++;
+            } else {
+                int tmp = arr[mid];
+                arr[mid] = arr[high];
+                arr[high] = tmp;
+                high--;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {2, 0, 2, 1, 1, 0};
+        sortColors(arr);
+        System.out.println(Arrays.toString(arr)); // [0,0,1,1,2,2]
     }
 }
 `,

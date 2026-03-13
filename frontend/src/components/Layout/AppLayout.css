@@ -44,12 +44,29 @@
 }
 
 .divider--vertical {
-  width: 4px;
+  width: 6px;
+  cursor: col-resize;
+}
+
+/* wider invisible grab area */
+.divider--vertical::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -6px; right: -6px;
   cursor: col-resize;
 }
 
 .divider--horizontal {
-  height: 4px;
+  height: 6px;
+  cursor: row-resize;
+}
+
+.divider--horizontal::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: -6px; bottom: -6px;
   cursor: row-resize;
 }
 

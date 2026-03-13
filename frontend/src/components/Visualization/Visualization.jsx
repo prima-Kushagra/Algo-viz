@@ -115,7 +115,7 @@ function RecursionCard({ traceSteps, currentStep }) {
   )
 
   return (
-    <div className="struct-card">
+    <div className="struct-card struct-card--full">
       <div className="struct-card-header">
         <span className="struct-var">call tree</span>
         <span className="struct-type" style={{ color: TYPE_COLOR.recursion }}>
