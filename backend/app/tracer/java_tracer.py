@@ -266,7 +266,8 @@ class _Instrumenter:
             # Loop-init variables are scoped to the loop — use a child scope
             loop_scope = dict(scope)
             if hasattr(ctrl, 'init') and ctrl.init and \
-               isinstance(ctrl.init, javalang.tree.LocalVariableDeclaration):
+               isinstance(ctrl.init, (javalang.tree.LocalVariableDeclaration,
+                                      javalang.tree.VariableDeclaration)):
                 for decl in (ctrl.init.declarators or []):
                     loop_scope[decl.name] = _type_tag(ctrl.init.type)
 

@@ -80,10 +80,17 @@ class DSADetector:
     """
     Walk trace steps and emit DSA events by comparing consecutive snapshots
     of list-valued variables.
+
+    Multi-step swap detection: Java-style swaps use three statements
+    (tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp) which produce two
+    consecutive single-position changes. We track a "half-swap" state
+    so the pair is merged into one swap event.
     """
 
     def __init__(self):
         self._prev: dict[str, list] = {}  # var_name → extracted list
+        # Track pending half-swaps: var_name → (step, line, original_list, changed_index)
+        self._half_swap: dict[str, tuple] = {}
 
     def detect(self, steps: list) -> list[DSAEvent]:
         events: list[DSAEvent] = []
@@ -173,11 +180,39 @@ class DSADetector:
             i for i in range(len(prev))
             if not _items_equal(prev[i], curr[i])
         ]
+
+        # Classic atomic swap: exactly 2 positions differ and values cross
         if len(diffs) == 2:
             i1, i2 = diffs
             if _items_equal(prev[i1], curr[i2]) and _items_equal(prev[i2], curr[i1]):
+                # Clear any pending half-swap for this var
+                self._half_swap.pop(var, None)
                 return [DSAEvent(step=step, line=line, operation="swap",
                                  structure=var,
                                  value=[curr[i1], curr[i2]],
                                  index1=i1, index2=i2)]
+
+        # Multi-step swap detection (Java: tmp=a[i]; a[i]=a[j]; a[j]=tmp)
+        if len(diffs) == 1:
+            changed_idx = diffs[0]
+            pending = self._half_swap.get(var)
+
+            if pending is not None:
+                orig_list, first_idx = pending[2], pending[3]
+                # Check if orig[first_idx] and orig[changed_idx] are now swapped
+                if (len(orig_list) == len(curr)
+                    and _items_equal(orig_list[first_idx], curr[changed_idx])
+                    and _items_equal(orig_list[changed_idx], curr[first_idx])):
+                    self._half_swap.pop(var, None)
+                    return [DSAEvent(step=step, line=line, operation="swap",
+                                     structure=var,
+                                     value=[curr[first_idx], curr[changed_idx]],
+                                     index1=first_idx, index2=changed_idx)]
+
+            # Store as pending half-swap (original state = prev before this change)
+            self._half_swap[var] = (step, line, prev, changed_idx)
+            return []
+
+        # More than 2 diffs or 0 diffs → not a swap, clear pending
+        self._half_swap.pop(var, None)
         return []
