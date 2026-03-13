@@ -186,8 +186,8 @@ function App() {
         type: execRes.data.exit_code === 0 ? 'info' : 'error',
         text: `Process exited with code ${execRes.data.exit_code}`,
       })
-      if (language !== 'python') {
-        lines.push({ type: 'info', text: 'ℹ Step-by-step tracing is available for Python only.' })
+      if (language !== 'python' && language !== 'java') {
+        lines.push({ type: 'info', text: 'ℹ Step-by-step tracing is available for Python and Java.' })
       }
       setConsoleOutput(lines)
 

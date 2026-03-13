@@ -263,28 +263,30 @@ class _Instrumenter:
         # for (init; cond; update) { body }
         if isinstance(stmt, javalang.tree.ForStatement):
             ctrl = stmt.control
-            # ForControl has init as LocalVariableDeclaration
+            # Loop-init variables are scoped to the loop — use a child scope
+            loop_scope = dict(scope)
             if hasattr(ctrl, 'init') and ctrl.init and \
                isinstance(ctrl.init, javalang.tree.LocalVariableDeclaration):
                 for decl in (ctrl.init.declarators or []):
-                    scope[decl.name] = _type_tag(ctrl.init.type)
+                    loop_scope[decl.name] = _type_tag(ctrl.init.type)
 
             # Enhanced for (for-each)
             if hasattr(ctrl, 'var') and ctrl.var:
-                scope[ctrl.var.name] = _type_tag(ctrl.var.type)
+                loop_scope[ctrl.var.name] = _type_tag(ctrl.var.type)
 
             line = _node_line(stmt)
             if line:
-                self._emit(line, "line", fn, list(scope.keys()))
+                self._emit(line, "line", fn, list(loop_scope.keys()))
 
             body = stmt.body
             if body:
+                body_scope = dict(loop_scope)
                 if isinstance(body, list):
-                    self._stmts(body, fn, scope)
+                    self._stmts(body, fn, body_scope)
                 elif hasattr(body, 'statements'):
-                    self._stmts(body.statements, fn, scope)
+                    self._stmts(body.statements, fn, body_scope)
                 else:
-                    self._stmt(body, fn, scope, inline_branch=True)
+                    self._stmt(body, fn, body_scope, inline_branch=True)
             return
 
         # while { body }
@@ -294,12 +296,13 @@ class _Instrumenter:
                 self._emit(line, "line", fn, list(scope.keys()))
             body = stmt.body
             if body:
+                body_scope = dict(scope)   # vars declared inside don't leak out
                 if isinstance(body, list):
-                    self._stmts(body, fn, scope)
+                    self._stmts(body, fn, body_scope)
                 elif hasattr(body, 'statements'):
-                    self._stmts(body.statements, fn, scope)
+                    self._stmts(body.statements, fn, body_scope)
                 else:
-                    self._stmt(body, fn, scope, inline_branch=True)
+                    self._stmt(body, fn, body_scope, inline_branch=True)
             return
 
         # if / else

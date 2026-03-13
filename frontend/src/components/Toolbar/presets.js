@@ -314,6 +314,72 @@ public class Main {
 }
 `,
   },
+  { label: '── Java: Trees & Algorithms ──', disabled: true, lang: 'java' },
+  {
+    label: 'Post-order Traversal',
+    lang: 'java',
+    code: `import java.util.Stack;
+
+public class Main {
+    static class Node {
+        int val;
+        Node left, right;
+        Node(int v) { val = v; }
+    }
+
+    static void postorder(Node root) {
+        if (root == null) return;
+        Stack<Node> s1 = new Stack<>();
+        Stack<Node> s2 = new Stack<>();
+        s1.push(root);
+        while (!s1.isEmpty()) {
+            Node node = s1.pop();
+            s2.push(node);
+            if (node.left != null) s1.push(node.left);
+            if (node.right != null) s1.push(node.right);
+        }
+        StringBuilder sb = new StringBuilder();
+        while (!s2.isEmpty()) {
+            sb.append(s2.pop().val).append(" ");
+        }
+        System.out.println("Post-order: " + sb.toString().trim());
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        root.left.right = new Node(5);
+        postorder(root);
+    }
+}
+`,
+  },
+  {
+    label: 'Stack Transfer',
+    lang: 'java',
+    code: `import java.util.Stack;
+
+public class Main {
+    public static void main(String[] args) {
+        Stack<Integer> original = new Stack<>();
+        Stack<Integer> reversed = new Stack<>();
+
+        original.push(1);
+        original.push(2);
+        original.push(3);
+        original.push(4);
+        System.out.println("Original: " + original);
+
+        while (!original.isEmpty()) {
+            reversed.push(original.pop());
+        }
+        System.out.println("Reversed: " + reversed);
+    }
+}
+`,
+  },
   { label: '── Java: Data Structures ──', disabled: true, lang: 'java' },
   {
     label: 'Stack',
