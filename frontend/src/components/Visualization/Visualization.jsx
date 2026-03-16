@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, Suspense } from 'react'
 import ArrayViz      from './ArrayViz'
 import StackViz      from './StackViz'
 import QueueViz      from './QueueViz'
@@ -13,6 +13,8 @@ import { tryExtractTree, tryExtractGraph }         from './engine/treeExtractor'
 import { buildCallTree, toD3Hierarchy, getActiveNodeId, detectRecursiveFns } from './engine/recursionEngine'
 import MemoryPanel from '../Memory/MemoryPanel'
 import './Visualization.css'
+
+const Viz3DPanel = React.lazy(() => import('./3d/Viz3DPanel'))
 
 const TYPE_LABEL = {
   recursion: 'Recursion Tree',
@@ -132,7 +134,7 @@ function RecursionCard({ traceSteps, currentStep }) {
 // ── main panel ────────────────────────────────────────────────────────── //
 
 function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language }) {
-  const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory'
+  const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory' | '3d'
   const variables = currentStep?.variables ?? {}
 
   // Detect recursive functions
@@ -178,10 +180,28 @@ function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language
             className={`viz-mode-btn ${viewMode === 'memory' ? 'active' : ''}`}
             onClick={() => setViewMode('memory')}
           >Mem</button>
+          <button
+            className={`viz-mode-btn viz-mode-btn--3d ${viewMode === '3d' ? 'active' : ''}`}
+            onClick={() => setViewMode('3d')}
+          >3D</button>
         </div>
       </div>
 
-      {viewMode === 'memory' ? (
+      {viewMode === '3d' ? (
+        <Suspense fallback={
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        height: '100%', color: '#8b949e', fontSize: '0.82rem' }}>
+            Loading 3D engine...
+          </div>
+        }>
+          <Viz3DPanel
+            currentStep={currentStep}
+            dsaEvents={dsaEvents}
+            traceSteps={traceSteps}
+            callStack={callStack}
+          />
+        </Suspense>
+      ) : viewMode === 'memory' ? (
         <MemoryPanel currentStep={currentStep} callStack={callStack} />
       ) : (
         <div className="viz-body">

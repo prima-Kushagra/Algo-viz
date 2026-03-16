@@ -35,6 +35,9 @@
 
 .viz-mode-btn:hover  { color: #e6edf3; background: #21262d; }
 .viz-mode-btn.active { color: #58a6ff; border-color: #1f3a5f; background: #1f3a5f; }
+.viz-mode-btn--3d    { color: #d2a8ff; }
+.viz-mode-btn--3d:hover { color: #d2a8ff; }
+.viz-mode-btn--3d.active { color: #d2a8ff; border-color: #3d2660; background: #2d1a4e; }
 
 .viz-label {
   font-size: 0.75rem;
