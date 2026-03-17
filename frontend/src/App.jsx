@@ -77,6 +77,7 @@ function App() {
   const [isRunning, setIsRunning]     = useState(false)
   const [traceSteps, setTraceSteps]   = useState([])
   const [dsaEvents, setDsaEvents]     = useState([])
+  const [codeEvents, setCodeEvents]   = useState([])
   const [activeTab, setActiveTab]     = useState('console')
   const [aiSummary, setAiSummary]     = useState('')
   const [aiExplanations, setAiExplanations] = useState([])
@@ -157,6 +158,7 @@ function App() {
     setConsoleOutput([{ type: 'info', text: '▶ Running...' }])
     setTraceSteps([])
     setDsaEvents([])
+    setCodeEvents([])
     setCurrentIndex(-1)
     setAiSummary('')
     setAiExplanations([])
@@ -193,9 +195,11 @@ function App() {
 
       const steps = traceRes.data.steps ?? []
       const events = traceRes.data.dsa_events ?? []
+      const codeEvts = traceRes.data.code_events ?? []
 
       setTraceSteps(steps)
       setDsaEvents(events)
+      setCodeEvents(codeEvts)
 
       if (steps.length > 0) {
         setCurrentIndex(0)
@@ -238,6 +242,7 @@ function App() {
     setConsoleOutput([])
     setTraceSteps([])
     setDsaEvents([])
+    setCodeEvents([])
     setCurrentIndex(-1)
     setAiSummary('')
     setAiExplanations([])
@@ -268,6 +273,7 @@ function App() {
             <Visualization
               currentStep={currentStep}
               dsaEvents={dsaEvents}
+              codeEvents={codeEvents}
               traceSteps={traceSteps}
               callStack={callStack}
               language={language}

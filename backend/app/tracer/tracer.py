@@ -93,6 +93,7 @@ class TraceStep:
     variables: dict = field(default_factory=dict)
     return_value: Any = None
     exception: str | None = None
+    changed_variables: dict = field(default_factory=dict)
 
 
 class Tracer:
@@ -102,10 +103,18 @@ class Tracer:
         self.steps: list[TraceStep] = []
         self._step = 0
         self._call_stack: list[str] = []
+        self._prev_snapshot: dict = {}
 
     # ------------------------------------------------------------------ #
     #  sys.settrace callback                                               #
     # ------------------------------------------------------------------ #
+
+    def _diff_snap(self, curr: dict) -> dict:
+        """Compute which variables changed since the previous snapshot."""
+        from .code_events import diff_snapshots
+        changed = diff_snapshots(self._prev_snapshot, curr)
+        self._prev_snapshot = curr
+        return changed
 
     def _trace(self, frame, event: str, arg):
         # Only trace the user's own code (filename == <string>)
@@ -118,6 +127,7 @@ class Tracer:
         fn_name = frame.f_code.co_name
         lineno = frame.f_lineno
         local_snap = _snapshot(frame.f_locals)
+        changed = self._diff_snap(local_snap)
 
         if event == "call":
             self._call_stack.append(fn_name)
@@ -127,6 +137,7 @@ class Tracer:
                 event="call",
                 function=fn_name,
                 variables=local_snap,
+                changed_variables=changed,
             ))
 
         elif event == "line":
@@ -137,6 +148,7 @@ class Tracer:
                 event="line",
                 function=fn,
                 variables=local_snap,
+                changed_variables=changed,
             ))
 
         elif event == "return":
@@ -148,6 +160,7 @@ class Tracer:
                 function=fn,
                 variables=local_snap,
                 return_value=_safe_repr(arg),
+                changed_variables=changed,
             ))
 
         elif event == "exception":
@@ -160,6 +173,7 @@ class Tracer:
                 function=fn,
                 variables=local_snap,
                 exception=f"{exc_type.__name__}: {exc_value}",
+                changed_variables=changed,
             ))
 
         self._step += 1
@@ -169,13 +183,14 @@ class Tracer:
     #  Public API                                                          #
     # ------------------------------------------------------------------ #
 
-    def run(self, code: str) -> tuple[list[TraceStep], str | None]:
+    def run(self, code: str) -> tuple[list[TraceStep], list, str | None]:
         """
         Execute *code* under the tracer.
-        Returns (steps, error_message | None).
+        Returns (steps, code_events, error_message | None).
         """
         import io
         from contextlib import redirect_stdout, redirect_stderr
+        from .code_events import extract_comparisons, ChangeDetector
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
@@ -184,7 +199,10 @@ class Tracer:
         try:
             compiled = compile(code, "<string>", "exec")
         except SyntaxError as exc:
-            return [], f"SyntaxError: {exc}"
+            return [], [], f"SyntaxError: {exc}"
+
+        # Pre-analyse source for comparison expressions
+        comparisons = extract_comparisons(code)
 
         sys.settrace(self._trace)
         try:
@@ -195,4 +213,8 @@ class Tracer:
         finally:
             sys.settrace(None)
 
-        return self.steps, error
+        # Post-process: detect code events from changed_variables + AST
+        detector = ChangeDetector(comparisons)
+        code_events = detector.detect(self.steps)
+
+        return self.steps, code_events, error

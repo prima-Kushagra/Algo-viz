@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from app.tracer.tracer import Tracer, TraceStep
 from app.tracer.java_tracer import trace_java
 from app.tracer.dsa_detector import DSADetector, DSAEvent
+from app.tracer.code_events import CodeEvent
 from app.core.config import MAX_EXEC_TIMEOUT
 
 router = APIRouter()
@@ -22,6 +23,7 @@ class StepModel(BaseModel):
     variables: dict
     return_value: object = None
     exception: str | None = None
+    changed_variables: dict = {}
 
     @classmethod
     def from_trace_step(cls, s: TraceStep) -> "StepModel":
@@ -33,6 +35,7 @@ class StepModel(BaseModel):
             variables=s.variables,
             return_value=s.return_value,
             exception=s.exception,
+            changed_variables=getattr(s, "changed_variables", {}),
         )
 
 
@@ -58,10 +61,33 @@ class DSAEventModel(BaseModel):
         )
 
 
+class CodeEventModel(BaseModel):
+    step: int
+    line: int
+    operation: str
+    target: str
+    old_value: object = None
+    new_value: object = None
+    details: dict = {}
+
+    @classmethod
+    def from_code_event(cls, e: CodeEvent) -> "CodeEventModel":
+        return cls(
+            step=e.step,
+            line=e.line,
+            operation=e.operation,
+            target=e.target,
+            old_value=e.old_value,
+            new_value=e.new_value,
+            details=e.details,
+        )
+
+
 class TraceResponse(BaseModel):
     steps: list[StepModel]
     total_steps: int
     dsa_events: list[DSAEventModel]
+    code_events: list[CodeEventModel] = []
     error: str | None
 
 
@@ -69,19 +95,25 @@ class TraceResponse(BaseModel):
 def trace_code(req: CodeRequest):
     lang = req.language.lower()
     capped = min(req.max_steps, 2000)
+    code_events = []
 
     if lang == "python":
         tracer = Tracer(
             source_lines=req.code.splitlines(),
             max_steps=capped,
         )
-        steps, error = tracer.run(req.code)
+        steps, code_events, error = tracer.run(req.code)
 
     elif lang == "java":
-        steps, error = trace_java(req.code, max_steps=capped)
+        result = trace_java(req.code, max_steps=capped)
+        if len(result) == 3:
+            steps, code_events, error = result
+        else:
+            steps, error = result
+            code_events = []
 
     else:
-        return TraceResponse(steps=[], total_steps=0, dsa_events=[], error=None)
+        return TraceResponse(steps=[], total_steps=0, dsa_events=[], code_events=[], error=None)
 
     detector = DSADetector()
     dsa_events = detector.detect(steps)
@@ -90,5 +122,6 @@ def trace_code(req: CodeRequest):
         steps=[StepModel.from_trace_step(s) for s in steps],
         total_steps=len(steps),
         dsa_events=[DSAEventModel.from_dsa_event(e) for e in dsa_events],
+        code_events=[CodeEventModel.from_code_event(e) for e in code_events],
         error=error,
     )

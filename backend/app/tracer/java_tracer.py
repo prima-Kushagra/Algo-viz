@@ -35,21 +35,34 @@ from app.tracer.tracer import TraceStep
 # Public API
 # ---------------------------------------------------------------------------
 
-def trace_java(code: str, max_steps: int = 1000) -> tuple[list[TraceStep], str | None]:
+def trace_java(code: str, max_steps: int = 1000) -> tuple[list[TraceStep], list, str | None]:
     """
-    Instrument and execute Java code; return (trace_steps, error_or_None).
+    Instrument and execute Java code; return (trace_steps, code_events, error_or_None).
     """
     if not HAS_JAVALANG:
-        return [], "javalang library not installed (pip install javalang)"
+        return [], [], "javalang library not installed (pip install javalang)"
 
     try:
         instrumented, class_name = _instrument(code, max_steps)
     except javalang.parser.JavaSyntaxError as exc:
-        return [], f"Java SyntaxError: {exc}"
+        return [], [], f"Java SyntaxError: {exc}"
     except Exception as exc:
-        return [], f"Instrumentation error: {exc}"
+        return [], [], f"Instrumentation error: {exc}"
 
-    return _compile_and_run(instrumented, class_name)
+    steps, error = _compile_and_run(instrumented, class_name)
+
+    # Post-process: add changed_variables and detect code events
+    from .code_events import diff_snapshots, ChangeDetector
+    prev_snap: dict = {}
+    for step in steps:
+        changed = diff_snapshots(prev_snap, step.variables)
+        step.changed_variables = changed
+        prev_snap = step.variables
+
+    detector = ChangeDetector()  # No AST comparisons for Java (would need javalang)
+    code_events = detector.detect(steps)
+
+    return steps, code_events, error
 
 
 # ---------------------------------------------------------------------------

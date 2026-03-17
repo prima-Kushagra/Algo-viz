@@ -4,7 +4,7 @@ import * as d3 from 'd3'
 const MAX_H  = 130
 const MIN_H  = 6
 const PAD_X  = 12
-const BOTTOM = 36   // space for index labels
+const BOTTOM = 52   // extra space for pointer labels below index labels
 
 function barFill(i, swapIndices, compareIndices, sortedFrom) {
   if (sortedFrom !== null && i >= sortedFrom) return '#3fb950'   // sorted – green
@@ -13,7 +13,7 @@ function barFill(i, swapIndices, compareIndices, sortedFrom) {
   return '#1f6feb'                                                    // default – blue
 }
 
-function SortViz({ items, swapIndices, compareIndices, sortedFrom }) {
+function SortViz({ items, swapIndices, compareIndices, sortedFrom, pointers }) {
   const svgRef       = useRef(null)
   const containerRef = useRef(null)
 
@@ -77,7 +77,47 @@ function SortViz({ items, swapIndices, compareIndices, sortedFrom }) {
 
     joined.exit().transition().duration(200).style('opacity', 0).remove()
 
-  }, [items, swapIndices, compareIndices, sortedFrom])
+    // ── Pointer indicators ─────────────────────────────────────────── //
+    svg.selectAll('.ptr-indicator').remove()
+
+    const validPtrs = (pointers || []).filter(p => p.index >= 0 && p.index < n)
+
+    // Group pointers at the same index so they don't overlap
+    const ptrsAtIndex = {}
+    for (const p of validPtrs) {
+      if (!ptrsAtIndex[p.index]) ptrsAtIndex[p.index] = []
+      ptrsAtIndex[p.index].push(p)
+    }
+
+    for (const [idx, ptrs] of Object.entries(ptrsAtIndex)) {
+      const numIdx = Number(idx)
+      const baseX = xb(numIdx) + barW / 2
+      const baseY = MAX_H + 32
+
+      ptrs.forEach((p, rank) => {
+        const y = baseY + rank * 14
+
+        // Triangle marker pointing up
+        const triSize = 4
+        svg.append('polygon')
+          .attr('class', 'ptr-indicator')
+          .attr('points', `${baseX},${y - triSize} ${baseX - triSize},${y + triSize} ${baseX + triSize},${y + triSize}`)
+          .attr('fill', p.color)
+
+        // Label
+        svg.append('text')
+          .attr('class', 'ptr-indicator')
+          .attr('x', baseX + triSize + 3)
+          .attr('y', y + triSize)
+          .text(p.name)
+          .attr('fill', p.color)
+          .style('font-size', '9px')
+          .style('font-weight', '600')
+          .style('font-family', "'Fira Code', Consolas, monospace")
+      })
+    }
+
+  }, [items, swapIndices, compareIndices, sortedFrom, pointers])
 
   return (
     <div className="viz-component sort-viz" ref={containerRef}>

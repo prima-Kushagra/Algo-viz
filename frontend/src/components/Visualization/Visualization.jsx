@@ -64,7 +64,7 @@ function classifyVariable(name, rawVal, items, dsaEvents) {
 
 // ── card ──────────────────────────────────────────────────────────────── //
 
-function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents }) {
+function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, codeEvents }) {
   let vizNode
 
   if (type === 'tree') {
@@ -74,14 +74,15 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents }) {
     const graph = tryExtractGraph(rawVal)
     vizNode = <GraphViz graph={graph} />
   } else if (type === 'sort') {
-    const { swapIndices, compareIndices, sortedFrom } =
-      getSortingContext(name, items, currentStep, dsaEvents)
+    const { swapIndices, compareIndices, sortedFrom, pointers } =
+      getSortingContext(name, items, currentStep, dsaEvents, codeEvents)
     vizNode = (
       <SortViz
         items={items}
         swapIndices={swapIndices}
         compareIndices={compareIndices}
         sortedFrom={sortedFrom}
+        pointers={pointers}
       />
     )
   } else {
@@ -133,7 +134,7 @@ function RecursionCard({ traceSteps, currentStep }) {
 
 // ── main panel ────────────────────────────────────────────────────────── //
 
-function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language }) {
+function Visualization({ currentStep, dsaEvents, codeEvents, traceSteps, callStack, language }) {
   const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory' | '3d'
   const variables = currentStep?.variables ?? {}
 
@@ -236,6 +237,7 @@ function Visualization({ currentStep, dsaEvents, traceSteps, callStack, language
               items={items}
               currentStep={currentStep}
               dsaEvents={dsaEvents}
+              codeEvents={codeEvents}
             />
           ))}
         </div>
