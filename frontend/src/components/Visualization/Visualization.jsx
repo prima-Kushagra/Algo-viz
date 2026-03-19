@@ -8,6 +8,7 @@ import TreeViz       from './TreeViz'
 import GraphViz      from './GraphViz'
 import DPTableViz    from './DPTableViz'
 import RecursionViz  from './RecursionViz'
+import DivideConquerViz from './DivideConquerViz'
 import { extractLists, detectType, getHighlight } from './engine/stateExtractor'
 import { isSortTarget, getSortingContext }         from './engine/sortingContext'
 import { tryExtractTree, tryExtractGraph }         from './engine/treeExtractor'
@@ -161,6 +162,33 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, code
 
 // ── recursion card ────────────────────────────────────────────────────── //
 
+function isDivideConquer(traceSteps) {
+  // Detect D&C: a recursive function called 3+ times with array + numeric bounds
+  const counts = {}
+  for (const s of traceSteps) {
+    if (s.event === 'call' && s.function !== '<module>' && s.function !== 'module' && s.function !== 'main') {
+      counts[s.function] = (counts[s.function] || 0) + 1
+    }
+  }
+  for (const [fn, count] of Object.entries(counts)) {
+    if (count < 3) continue
+    const fnLower = fn.toLowerCase()
+    if (fnLower.includes('sort') || fnLower.includes('merge') || fnLower.includes('divide')) {
+      const firstCall = traceSteps.find(s => s.event === 'call' && s.function === fn)
+      if (firstCall) {
+        const vars = firstCall.variables || {}
+        const keys = Object.keys(vars)
+        const hasArray = keys.some(k => {
+          const v = vars[k]
+          return Array.isArray(v) || (v && typeof v === 'object' && v.__type__ === 'list')
+        })
+        if (hasArray) return true
+      }
+    }
+  }
+  return false
+}
+
 function RecursionCard({ traceSteps, currentStep }) {
   const callTree = React.useMemo(() => buildCallTree(traceSteps), [traceSteps])
   const d3Tree   = React.useMemo(() => toD3Hierarchy(callTree),   [callTree])
@@ -168,19 +196,35 @@ function RecursionCard({ traceSteps, currentStep }) {
     () => currentStep ? getActiveNodeId(callTree, currentStep.step) : null,
     [callTree, currentStep]
   )
+  const showDC = React.useMemo(() => isDivideConquer(traceSteps), [traceSteps])
 
   return (
-    <div className="struct-card struct-card--full">
-      <div className="struct-card-header">
-        <span className="struct-var">call tree</span>
-        <span className="struct-type" style={{ color: TYPE_COLOR.recursion }}>
-          {TYPE_LABEL.recursion}
-        </span>
+    <>
+      {showDC && (
+        <div className="struct-card struct-card--full">
+          <div className="struct-card-header">
+            <span className="struct-var">divide & conquer</span>
+            <span className="struct-type" style={{ color: '#e3b341' }}>
+              Split / Merge
+            </span>
+          </div>
+          <div className="struct-card-body">
+            <DivideConquerViz traceSteps={traceSteps} currentStep={currentStep} />
+          </div>
+        </div>
+      )}
+      <div className="struct-card struct-card--full">
+        <div className="struct-card-header">
+          <span className="struct-var">call tree</span>
+          <span className="struct-type" style={{ color: TYPE_COLOR.recursion }}>
+            {TYPE_LABEL.recursion}
+          </span>
+        </div>
+        <div className="struct-card-body">
+          <RecursionViz tree={d3Tree} activeId={activeId} />
+        </div>
       </div>
-      <div className="struct-card-body">
-        <RecursionViz tree={d3Tree} activeId={activeId} />
-      </div>
-    </div>
+    </>
   )
 }
 
