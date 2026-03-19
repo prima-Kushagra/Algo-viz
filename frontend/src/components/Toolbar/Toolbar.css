@@ -74,3 +74,19 @@
 .btn-clear:hover {
   color: #e6edf3;
 }
+
+.toolbar-right {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-share, .btn-export {
+  background: #21262d;
+  color: #8b949e;
+  border: 1px solid #30363d;
+}
+
+.btn-share:hover, .btn-export:hover {
+  color: #e6edf3;
+  border-color: #484f58;
+}

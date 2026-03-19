@@ -256,6 +256,63 @@ function App() {
     setCode(presetCode)
   }
 
+  // ── Share: encode code + language in URL hash ───────────────────────── //
+  const handleShare = useCallback(() => {
+    try {
+      const payload = JSON.stringify({ code, language })
+      const encoded = btoa(unescape(encodeURIComponent(payload)))
+      const url = `${window.location.origin}${window.location.pathname}#code=${encoded}`
+      navigator.clipboard.writeText(url).then(() => {
+        setConsoleOutput(prev => [...prev, { type: 'info', text: 'Shareable link copied to clipboard!' }])
+      }).catch(() => {
+        // Fallback: show in console
+        setConsoleOutput(prev => [...prev, { type: 'info', text: `Share URL: ${url}` }])
+      })
+    } catch {
+      setConsoleOutput(prev => [...prev, { type: 'error', text: 'Failed to generate share link.' }])
+    }
+  }, [code, language])
+
+  // ── Export: capture visualization panel as PNG ──────────────────────── //
+  const handleExport = useCallback(() => {
+    const vizEl = document.querySelector('.viz-body') || document.querySelector('.viz-wrap')
+    if (!vizEl) {
+      setConsoleOutput(prev => [...prev, { type: 'error', text: 'No visualization to export.' }])
+      return
+    }
+    // Use html2canvas-like approach: serialize SVGs to canvas
+    const svgs = vizEl.querySelectorAll('svg')
+    if (svgs.length === 0) {
+      setConsoleOutput(prev => [...prev, { type: 'info', text: 'No visualization content to export.' }])
+      return
+    }
+    // Export first SVG as PNG
+    const svg = svgs[0]
+    const svgData = new XMLSerializer().serializeToString(svg)
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
+    const url = URL.createObjectURL(svgBlob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `dsa-viz-${Date.now()}.svg`
+    a.click()
+    URL.revokeObjectURL(url)
+    setConsoleOutput(prev => [...prev, { type: 'info', text: 'Visualization exported as SVG.' }])
+  }, [])
+
+  // ── Load from URL hash on mount ─────────────────────────────────────── //
+  useEffect(() => {
+    const hash = window.location.hash
+    if (hash.startsWith('#code=')) {
+      try {
+        const encoded = hash.slice(6)
+        const payload = JSON.parse(decodeURIComponent(escape(atob(encoded))))
+        if (payload.code) setCode(payload.code)
+        if (payload.language) setLanguage(payload.language)
+        window.location.hash = ''
+      } catch { /* ignore malformed hash */ }
+    }
+  }, [])
+
   const handleClear = () => {
     setIsPlaying(false)
     clearInterval(playTimer.current)
@@ -279,6 +336,8 @@ function App() {
         onClear={handleClear}
         isRunning={isRunning}
         onLoadPreset={handleLoadPreset}
+        onShare={handleShare}
+        onExport={handleExport}
       />
       <AppLayout
         editor={

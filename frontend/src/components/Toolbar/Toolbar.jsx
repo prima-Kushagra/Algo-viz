@@ -8,7 +8,7 @@ const LANGUAGES = [
   { value: 'cpp',    label: 'C++'    },
 ]
 
-function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoadPreset }) {
+function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoadPreset, onShare, onExport }) {
   // Only show presets that match the active language (or have no lang tag)
   const visiblePresets = PRESETS.filter(p => !p.lang || p.lang === language)
 
@@ -52,7 +52,10 @@ function Toolbar({ language, onLanguageChange, onRun, onClear, isRunning, onLoad
         <button className="btn btn-clear" onClick={onClear} title="Clear  Ctrl+L">Clear</button>
       </div>
 
-      <div className="toolbar-right" />
+      <div className="toolbar-right">
+        <button className="btn btn-share" onClick={onShare} title="Copy shareable link">Share</button>
+        <button className="btn btn-export" onClick={onExport} title="Export visualization as PNG">Export</button>
+      </div>
     </div>
   )
 }
