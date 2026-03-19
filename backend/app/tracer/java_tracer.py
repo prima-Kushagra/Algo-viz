@@ -332,6 +332,7 @@ class _Instrumenter:
             ctrl = stmt.control
             # Loop-init variables are scoped to the loop — use a child scope
             loop_scope = dict(scope)
+            init_vars: list[str] = []
             if hasattr(ctrl, 'init') and ctrl.init and \
                isinstance(ctrl.init, (javalang.tree.LocalVariableDeclaration,
                                       javalang.tree.VariableDeclaration)):
@@ -339,42 +340,49 @@ class _Instrumenter:
                     decl_name = getattr(decl, 'name', None)
                     if decl_name:
                         loop_scope[decl_name] = _type_tag(getattr(ctrl.init, 'type', None))
+                        init_vars.append(decl_name)
 
             # Enhanced for (for-each)
             if hasattr(ctrl, 'var') and ctrl.var:
                 var_name = getattr(ctrl.var, 'name', None)
                 if var_name:
                     loop_scope[var_name] = _type_tag(getattr(ctrl.var, 'type', None))
-
-            line = _node_line(stmt)
-            if line:
-                self._emit(line, "line", fn, list(loop_scope.keys()))
+                    init_vars.append(var_name)
 
             body = stmt.body
+            is_block = body and hasattr(body, 'statements')
+
+            line = _node_line(stmt)
+            if line and is_block:
+                # Only emit for the for-header when body is a block { ... }
+                # For single-statement bodies (no braces), the injected call
+                # would land between the for-header and its body, breaking syntax.
+                self._emit(line, "line", fn, list(scope.keys()))
+
             if body:
                 body_scope = dict(loop_scope)
                 if isinstance(body, list):
                     self._stmts(body, fn, body_scope)
-                elif hasattr(body, 'statements'):
+                elif is_block:
                     self._stmts(body.statements, fn, body_scope)
-                else:
-                    self._stmt(body, fn, body_scope, inline_branch=True)
+                # else: single-statement body (no braces) — skip entirely
+                # to avoid injecting between for-header and its body statement
             return
 
         # while { body }
         if isinstance(stmt, javalang.tree.WhileStatement):
-            line = _node_line(stmt)
-            if line:
-                self._emit(line, "line", fn, list(scope.keys()))
             body = stmt.body
+            is_block = body and hasattr(body, 'statements')
+            line = _node_line(stmt)
+            if line and is_block:
+                self._emit(line, "line", fn, list(scope.keys()))
             if body:
-                body_scope = dict(scope)   # vars declared inside don't leak out
+                body_scope = dict(scope)
                 if isinstance(body, list):
                     self._stmts(body, fn, body_scope)
-                elif hasattr(body, 'statements'):
+                elif is_block:
                     self._stmts(body.statements, fn, body_scope)
-                else:
-                    self._stmt(body, fn, body_scope, inline_branch=True)
+                # else: single-statement body — skip to avoid injection issues
             return
 
         # if / else
