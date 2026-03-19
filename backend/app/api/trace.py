@@ -114,6 +114,9 @@ class TraceResponse(BaseModel):
 
 @router.post("/trace", response_model=TraceResponse)
 def trace_code(req: CodeRequest):
+    if len(req.code) > MAX_EXEC_TIMEOUT * 10000:  # ~100KB at 10s timeout
+        return TraceResponse(steps=[], total_steps=0, dsa_events=[], error="Code too large to trace.")
+
     lang = req.language.lower()
     capped = min(req.max_steps, 2000)
     code_events = []

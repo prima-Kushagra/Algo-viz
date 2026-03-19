@@ -11,12 +11,30 @@ import tempfile
 import textwrap
 from dataclasses import dataclass
 
+from app.core.config import MAX_CODE_SIZE, MAX_OUTPUT_SIZE
+
 
 @dataclass
 class ExecutionResult:
     output: str
     error: str | None
     exit_code: int
+
+
+def _validate_code(code: str) -> str | None:
+    """Return error message if code is invalid, else None."""
+    if len(code) > MAX_CODE_SIZE:
+        return f"Code too large ({len(code)} bytes). Maximum is {MAX_CODE_SIZE} bytes."
+    if not code.strip():
+        return "No code provided."
+    return None
+
+
+def _truncate_output(text: str) -> str:
+    """Truncate output if it exceeds the limit."""
+    if len(text) <= MAX_OUTPUT_SIZE:
+        return text
+    return text[:MAX_OUTPUT_SIZE] + f"\n... (output truncated at {MAX_OUTPUT_SIZE} bytes)"
 
 
 # ── Python sandbox ─────────────────────────────────────────────────────── #
@@ -27,6 +45,8 @@ _BLOCKED_IMPORTS = {
     "importlib", "builtins", "ctypes", "signal",
     "multiprocessing", "threading", "asyncio",
     "pickle", "shelve", "marshal",
+    "code", "compile", "eval", "exec",
+    "webbrowser", "tkinter", "turtle",
 }
 
 _IMPORT_GUARD = textwrap.dedent(f"""
@@ -48,6 +68,10 @@ del _builtins, _blocked, _real_import
 
 def run_python(code: str, timeout: int = 10) -> ExecutionResult:
     """Execute Python code in an isolated subprocess."""
+    err = _validate_code(code)
+    if err:
+        return ExecutionResult("", err, 1)
+
     full_code = _IMPORT_GUARD + "\n" + code
     try:
         proc = subprocess.run(
@@ -55,7 +79,7 @@ def run_python(code: str, timeout: int = 10) -> ExecutionResult:
             capture_output=True, text=True, timeout=timeout,
         )
         return ExecutionResult(
-            output=proc.stdout,
+            output=_truncate_output(proc.stdout),
             error=proc.stderr.strip() or None,
             exit_code=proc.returncode,
         )
@@ -79,6 +103,9 @@ def _detect_java_class(code: str) -> str:
 
 def run_java(code: str, timeout: int = 10) -> ExecutionResult:
     """Compile and run Java code via javac / java."""
+    err = _validate_code(code)
+    if err:
+        return ExecutionResult("", err, 1)
     tmpdir = tempfile.mkdtemp()
     try:
         class_name = _detect_java_class(code)
@@ -96,11 +123,11 @@ def run_java(code: str, timeout: int = 10) -> ExecutionResult:
 
         # Run
         run_proc = subprocess.run(
-            ['java', '-cp', tmpdir, class_name],
+            ['java', '-cp', tmpdir, '-Xmx128m', class_name],
             capture_output=True, text=True, timeout=timeout,
         )
         return ExecutionResult(
-            output=run_proc.stdout,
+            output=_truncate_output(run_proc.stdout),
             error=run_proc.stderr.strip() or None,
             exit_code=run_proc.returncode,
         )
@@ -120,6 +147,9 @@ def run_java(code: str, timeout: int = 10) -> ExecutionResult:
 
 def run_cpp(code: str, timeout: int = 10) -> ExecutionResult:
     """Compile and run C++ code via g++."""
+    err = _validate_code(code)
+    if err:
+        return ExecutionResult("", err, 1)
     tmpdir = tempfile.mkdtemp()
     try:
         src = os.path.join(tmpdir, 'main.cpp')
@@ -142,7 +172,7 @@ def run_cpp(code: str, timeout: int = 10) -> ExecutionResult:
             capture_output=True, text=True, timeout=timeout,
         )
         return ExecutionResult(
-            output=run_proc.stdout,
+            output=_truncate_output(run_proc.stdout),
             error=run_proc.stderr.strip() or None,
             exit_code=run_proc.returncode,
         )
