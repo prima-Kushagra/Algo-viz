@@ -210,6 +210,86 @@ result = reverse_list(head)
         "expect_steps_min": 15,
         "expect_types": ["ll_traverse"],
     },
+    "Merge Sort (D&C)": {
+        "code": """
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    i = 0
+    j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i = i + 1
+        else:
+            result.append(right[j])
+            j = j + 1
+    while i < len(left):
+        result.append(left[i])
+        i = i + 1
+    while j < len(right):
+        result.append(right[j])
+        j = j + 1
+    return result
+
+arr = [38, 27, 43, 3, 9, 82, 10]
+sorted_arr = merge_sort(arr)
+""",
+        "expect_steps_min": 50,
+        "expect_types": ["assign"],
+    },
+    "Quick Sort (D&C)": {
+        "code": """
+def quick_sort(arr, low, high):
+    if low < high:
+        pivot_idx = partition(arr, low, high)
+        quick_sort(arr, low, pivot_idx - 1)
+        quick_sort(arr, pivot_idx + 1, high)
+
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] < pivot:
+            i = i + 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+arr = [10, 7, 8, 9, 1, 5]
+quick_sort(arr, 0, len(arr) - 1)
+""",
+        "expect_steps_min": 30,
+        "expect_types": ["swap"],
+    },
+    "Binary Search (D&C)": {
+        "code": """
+def binary_search(arr, target):
+    left = 0
+    right = len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+arr = [1, 3, 5, 7, 9, 11, 13, 15, 17]
+idx = binary_search(arr, 11)
+""",
+        "expect_steps_min": 10,
+        "expect_types": ["compare"],
+    },
 }
 
 
@@ -384,6 +464,136 @@ public class Main {
 """,
         "expect_steps_min": 10,
         "expect_types": ["window_move"],
+    },
+    "Merge Sort (D&C)": {
+        "code": """import java.util.Arrays;
+
+public class Main {
+    static void mergeSort(int[] arr, int lo, int hi) {
+        if (lo < hi) {
+            int mid = (lo + hi) / 2;
+            mergeSort(arr, lo, mid);
+            mergeSort(arr, mid + 1, hi);
+            merge(arr, lo, mid, hi);
+        }
+    }
+
+    static void merge(int[] arr, int lo, int mid, int hi) {
+        int n1 = mid - lo + 1;
+        int n2 = hi - mid;
+        int[] L = new int[n1];
+        int[] R = new int[n2];
+        int idx = 0;
+        while (idx < n1) {
+            L[idx] = arr[lo + idx];
+            idx++;
+        }
+        idx = 0;
+        while (idx < n2) {
+            R[idx] = arr[mid + 1 + idx];
+            idx++;
+        }
+        int i = 0;
+        int j = 0;
+        int k = lo;
+        while (i < n1 && j < n2) {
+            if (L[i] <= R[j]) {
+                arr[k] = L[i];
+                i++;
+            } else {
+                arr[k] = R[j];
+                j++;
+            }
+            k++;
+        }
+        while (i < n1) {
+            arr[k] = L[i];
+            i++;
+            k++;
+        }
+        while (j < n2) {
+            arr[k] = R[j];
+            j++;
+            k++;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {38, 27, 43, 3, 9, 82, 10};
+        mergeSort(arr, 0, arr.length - 1);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+""",
+        "expect_steps_min": 50,
+        "expect_types": ["assign"],
+    },
+    "Quick Sort (D&C)": {
+        "code": """import java.util.Arrays;
+
+public class Main {
+    static void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+
+    static int partition(int[] arr, int low, int high) {
+        int pivot = arr[high];
+        int i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (arr[j] < pivot) {
+                i++;
+                int tmp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = tmp;
+            }
+        }
+        int tmp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = tmp;
+        return i + 1;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {10, 7, 8, 9, 1, 5};
+        quickSort(arr, 0, arr.length - 1);
+        System.out.println(Arrays.toString(arr));
+    }
+}
+""",
+        "expect_steps_min": 30,
+        "expect_types": ["swap"],
+    },
+    "Binary Search (D&C)": {
+        "code": """public class Main {
+    static int binarySearch(int[] arr, int target) {
+        int left = 0;
+        int right = arr.length - 1;
+        while (left <= right) {
+            int mid = (left + right) / 2;
+            if (arr[mid] == target) {
+                return mid;
+            } else if (arr[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] arr = {1, 3, 5, 7, 9, 11, 13, 15, 17};
+        int idx = binarySearch(arr, 11);
+        System.out.println("Found at index: " + idx);
+    }
+}
+""",
+        "expect_steps_min": 10,
+        "expect_types": ["assign"],
     },
 }
 
