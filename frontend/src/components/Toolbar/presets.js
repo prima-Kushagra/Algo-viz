@@ -259,6 +259,147 @@ print("After remove front:", linked)
 `,
   },
 
+  // ── Python: LeetCode ────────────────────────────────────────────────── //
+  { label: '── Python: LeetCode ──', disabled: true, lang: 'python' },
+  {
+    label: 'Two Sum (Sorted)',
+    lang: 'python',
+    code: `def two_sum(nums, target):
+    left = 0
+    right = len(nums) - 1
+    while left < right:
+        s = nums[left] + nums[right]
+        if s == target:
+            return [left, right]
+        elif s < target:
+            left = left + 1
+        else:
+            right = right - 1
+    return []
+
+nums = [1, 2, 3, 4, 6, 8, 11]
+result = two_sum(nums, 10)
+print("Indices:", result)
+`,
+  },
+  {
+    label: 'Max Subarray (Sliding Window)',
+    lang: 'python',
+    code: `def max_subarray_sum(nums, k):
+    left = 0
+    right = k - 1
+    window_sum = sum(nums[:k])
+    max_sum = window_sum
+    for right in range(k, len(nums)):
+        left = right - k + 1
+        window_sum = window_sum + nums[right] - nums[left - 1]
+        max_sum = max(max_sum, window_sum)
+    return max_sum
+
+nums = [2, 1, 5, 1, 3, 2]
+result = max_subarray_sum(nums, 3)
+print("Max sum:", result)
+`,
+  },
+  {
+    label: 'Coin Change (DP)',
+    lang: 'python',
+    code: `def coin_change(coins, amount):
+    dp = [amount + 1] * (amount + 1)
+    dp[0] = 0
+    for i in range(1, amount + 1):
+        for c in coins:
+            if c <= i:
+                dp[i] = min(dp[i], dp[i - c] + 1)
+    return dp[amount] if dp[amount] <= amount else -1
+
+coins = [1, 3, 4]
+result = coin_change(coins, 6)
+print("Min coins:", result)
+`,
+  },
+  {
+    label: 'Reverse Linked List',
+    lang: 'python',
+    code: `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def reverse_list(head):
+    prev = None
+    current = head
+    while current:
+        next_node = current.next
+        current.next = prev
+        prev = current
+        current = next_node
+    return prev
+
+# Build: 1 -> 2 -> 3 -> 4 -> 5
+head = ListNode(1, ListNode(2, ListNode(3, ListNode(4, ListNode(5)))))
+result = reverse_list(head)
+
+# Collect result
+vals = []
+node = result
+while node:
+    vals.append(node.val)
+    node = node.next
+print("Reversed:", vals)
+`,
+  },
+  {
+    label: 'Binary Tree Level Order',
+    lang: 'python',
+    code: `from collections import deque
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def level_order(root):
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:
+                queue.append(node.left)
+            if node.right:
+                queue.append(node.right)
+        result.append(level)
+    return result
+
+root = TreeNode(3,
+    TreeNode(9),
+    TreeNode(20, TreeNode(15), TreeNode(7))
+)
+print("Levels:", level_order(root))
+`,
+  },
+  {
+    label: 'Climbing Stairs (DP)',
+    lang: 'python',
+    code: `def climb_stairs(n):
+    dp = [0] * (n + 1)
+    dp[0] = 1
+    dp[1] = 1
+    for i in range(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+    return dp[n]
+
+result = climb_stairs(7)
+print("Ways to climb:", result)
+`,
+  },
+
   // ── Java ────────────────────────────────────────────────────────────── //
   { label: '── Java: Sorting ──', disabled: true, lang: 'java' },
   {
@@ -676,6 +817,149 @@ public class Main {
         int[] arr = {2, 0, 2, 1, 1, 0};
         sortColors(arr);
         System.out.println(Arrays.toString(arr)); // [0,0,1,1,2,2]
+    }
+}
+`,
+  },
+
+  // ── Java: LeetCode ──────────────────────────────────────────────────── //
+  { label: '── Java: LeetCode ──', disabled: true, lang: 'java' },
+  {
+    label: 'Two Sum (Sorted)',
+    lang: 'java',
+    code: `import java.util.Arrays;
+
+public class Main {
+    static int[] twoSum(int[] nums, int target) {
+        int left = 0;
+        int right = nums.length - 1;
+        while (left < right) {
+            int sum = nums[left] + nums[right];
+            if (sum == target) {
+                return new int[]{left, right};
+            } else if (sum < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return new int[]{};
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {1, 2, 3, 4, 6, 8, 11};
+        int[] result = twoSum(nums, 10);
+        System.out.println(Arrays.toString(result));
+    }
+}
+`,
+  },
+  {
+    label: 'Coin Change (DP)',
+    lang: 'java',
+    code: `public class Main {
+    static int coinChange(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        for (int i = 1; i <= amount; i++) {
+            dp[i] = amount + 1;
+        }
+        dp[0] = 0;
+        for (int i = 1; i <= amount; i++) {
+            for (int j = 0; j < coins.length; j++) {
+                int c = coins[j];
+                if (c <= i) {
+                    int prev = dp[i - c] + 1;
+                    if (prev < dp[i]) {
+                        dp[i] = prev;
+                    }
+                }
+            }
+        }
+        int ans = dp[amount];
+        if (ans > amount) ans = -1;
+        return ans;
+    }
+
+    public static void main(String[] args) {
+        int[] coins = {1, 3, 4};
+        int result = coinChange(coins, 6);
+        System.out.println("Min coins: " + result);
+    }
+}
+`,
+  },
+  {
+    label: 'BFS (Graph)',
+    lang: 'java',
+    code: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, List<String>> graph = new HashMap<>();
+        graph.put("A", Arrays.asList("B", "C"));
+        graph.put("B", Arrays.asList("D"));
+        graph.put("C", Arrays.asList("D", "E"));
+        graph.put("D", Arrays.asList());
+        graph.put("E", Arrays.asList());
+
+        Set<String> visited = new HashSet<>();
+        Queue<String> queue = new LinkedList<>();
+        queue.add("A");
+        visited.add("A");
+
+        while (!queue.isEmpty()) {
+            String node = queue.poll();
+            for (String neighbor : graph.get(node)) {
+                if (!visited.contains(neighbor)) {
+                    visited.add(neighbor);
+                    queue.add(neighbor);
+                }
+            }
+        }
+        System.out.println("Visited: " + visited);
+    }
+}
+`,
+  },
+  {
+    label: 'Climbing Stairs (DP)',
+    lang: 'java',
+    code: `public class Main {
+    public static void main(String[] args) {
+        int n = 7;
+        int[] dp = new int[n + 1];
+        dp[0] = 1;
+        dp[1] = 1;
+        for (int i = 2; i <= n; i++) {
+            dp[i] = dp[i - 1] + dp[i - 2];
+        }
+        System.out.println("Ways to climb: " + dp[n]);
+    }
+}
+`,
+  },
+  {
+    label: 'Sliding Window Max Sum',
+    lang: 'java',
+    code: `public class Main {
+    public static void main(String[] args) {
+        int[] nums = {2, 1, 5, 1, 3, 2};
+        int k = 3;
+        int left = 0;
+        int right = k - 1;
+        int windowSum = 0;
+        for (int j = 0; j < k; j++) {
+            windowSum = windowSum + nums[j];
+        }
+        int maxSum = windowSum;
+        for (right = k; right < nums.length; right++) {
+            left = right - k + 1;
+            windowSum = windowSum + nums[right] - nums[left - 1];
+            if (windowSum > maxSum) {
+                maxSum = windowSum;
+            }
+        }
+        System.out.println("Max sum: " + maxSum);
     }
 }
 `,
