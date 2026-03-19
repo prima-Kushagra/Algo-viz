@@ -124,29 +124,73 @@ class __Tracker {
         }
         return sb.append("]").toString();
     }
+    static String _vItem(Object item) {
+        if (item == null) return "null";
+        if (item instanceof Number || item instanceof Boolean) return String.valueOf(item);
+        if (item instanceof int[]) return _v((int[]) item);
+        if (item instanceof double[]) return _v((double[]) item);
+        if (item instanceof String[]) return _v((String[]) item);
+        if (item instanceof java.util.List || item instanceof java.util.Set
+            || item instanceof java.util.Queue || item instanceof java.util.Deque
+            || item instanceof java.util.Map || item instanceof java.util.Stack) return _v(item);
+        return "\"" + String.valueOf(item).replace("\\","\\\\").replace("\"","\\\"") + "\"";
+    }
+    static String _v(int[][] arr) {
+        if (arr == null) return "null";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < arr.length; i++) { if(i>0) sb.append(","); sb.append(_v(arr[i])); }
+        return sb.append("]").toString();
+    }
+    static String _v(long[] arr) {
+        if (arr == null) return "null";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < arr.length; i++) { if(i>0) sb.append(","); sb.append(arr[i]); }
+        return sb.append("]").toString();
+    }
+    static String _v(boolean[] arr) {
+        if (arr == null) return "null";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < arr.length; i++) { if(i>0) sb.append(","); sb.append(arr[i]); }
+        return sb.append("]").toString();
+    }
     static String _v(Object x) {
         if (x == null) return "null";
-        if (x instanceof java.util.List) {
-            java.util.List<?> lst = (java.util.List<?>) x;
-            StringBuilder sb = new StringBuilder("[");
-            for (int i = 0; i < lst.size(); i++) {
-                if (i > 0) sb.append(",");
-                Object item = lst.get(i);
-                if (item == null) sb.append("null");
-                else if (item instanceof Number || item instanceof Boolean) sb.append(item);
-                else sb.append("\"").append(String.valueOf(item).replace("\"","\\\"")).append("\"");
+        if (x instanceof java.util.Map) {
+            java.util.Map<?,?> map = (java.util.Map<?,?>) x;
+            StringBuilder sb = new StringBuilder("{\"__type__\":\"dict\",\"values\":{");
+            boolean first = true;
+            for (java.util.Map.Entry<?,?> e : map.entrySet()) {
+                if (!first) sb.append(","); first = false;
+                sb.append("\"").append(String.valueOf(e.getKey()).replace("\"","\\\"")).append("\":");
+                sb.append(_vItem(e.getValue()));
             }
-            return sb.append("]").toString();
+            return sb.append("}}").toString();
+        }
+        if (x instanceof java.util.Set) {
+            java.util.Set<?> set = (java.util.Set<?>) x;
+            StringBuilder sb = new StringBuilder("{\"__type__\":\"set\",\"values\":[");
+            boolean first = true;
+            for (Object item : set) {
+                if (!first) sb.append(","); first = false;
+                sb.append(_vItem(item));
+            }
+            return sb.append("]}").toString();
         }
         if (x instanceof java.util.Stack) {
             java.util.Stack<?> st = (java.util.Stack<?>) x;
             StringBuilder sb = new StringBuilder("[");
             for (int i = 0; i < st.size(); i++) {
                 if (i > 0) sb.append(",");
-                Object item = st.get(i);
-                if (item == null) sb.append("null");
-                else if (item instanceof Number || item instanceof Boolean) sb.append(item);
-                else sb.append("\"").append(String.valueOf(item).replace("\"","\\\"")).append("\"");
+                sb.append(_vItem(st.get(i)));
+            }
+            return sb.append("]").toString();
+        }
+        if (x instanceof java.util.List) {
+            java.util.List<?> lst = (java.util.List<?>) x;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < lst.size(); i++) {
+                if (i > 0) sb.append(",");
+                sb.append(_vItem(lst.get(i)));
             }
             return sb.append("]").toString();
         }
@@ -156,9 +200,16 @@ class __Tracker {
             boolean first = true;
             for (Object item : col) {
                 if (!first) sb.append(","); first = false;
-                if (item == null) sb.append("null");
-                else if (item instanceof Number || item instanceof Boolean) sb.append(item);
-                else sb.append("\"").append(String.valueOf(item).replace("\"","\\\"")).append("\"");
+                sb.append(_vItem(item));
+            }
+            return sb.append("]").toString();
+        }
+        if (x.getClass().isArray()) {
+            int len = java.lang.reflect.Array.getLength(x);
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < len; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(_vItem(java.lang.reflect.Array.get(x, i)));
             }
             return sb.append("]").toString();
         }
@@ -248,10 +299,13 @@ class _Instrumenter:
             return
 
         # Variable declaration(s)
-        if isinstance(stmt, javalang.tree.LocalVariableDeclaration):
+        if isinstance(stmt, (javalang.tree.LocalVariableDeclaration,
+                             javalang.tree.VariableDeclaration)):
             line = _node_line(stmt)
             for decl in (stmt.declarators or []):
-                scope[decl.name] = _type_tag(stmt.type)
+                decl_name = getattr(decl, 'name', None)
+                if decl_name:
+                    scope[decl_name] = _type_tag(getattr(stmt, 'type', None))
             if line:
                 self._emit(line, "line", fn, list(scope.keys()))
             return
@@ -282,11 +336,15 @@ class _Instrumenter:
                isinstance(ctrl.init, (javalang.tree.LocalVariableDeclaration,
                                       javalang.tree.VariableDeclaration)):
                 for decl in (ctrl.init.declarators or []):
-                    loop_scope[decl.name] = _type_tag(ctrl.init.type)
+                    decl_name = getattr(decl, 'name', None)
+                    if decl_name:
+                        loop_scope[decl_name] = _type_tag(getattr(ctrl.init, 'type', None))
 
             # Enhanced for (for-each)
             if hasattr(ctrl, 'var') and ctrl.var:
-                loop_scope[ctrl.var.name] = _type_tag(ctrl.var.type)
+                var_name = getattr(ctrl.var, 'name', None)
+                if var_name:
+                    loop_scope[var_name] = _type_tag(getattr(ctrl.var, 'type', None))
 
             line = _node_line(stmt)
             if line:
@@ -399,7 +457,13 @@ def _first_line(stmts: list) -> int | None:
 def _type_tag(t: Any) -> str:
     if t is None:
         return "Object"
-    name = getattr(t, 'name', None) or str(t)
+    name = getattr(t, 'name', None)
+    if not name:
+        return str(t) if t else "Object"
+    # Append array dimensions if present (e.g. int[][] → "int[][]")
+    dims = getattr(t, 'dimensions', None)
+    if dims:
+        name += '[]' * len(dims)
     return name
 
 
@@ -528,7 +592,7 @@ def _compile_and_run(source: str, class_name: str) -> tuple[list[TraceStep], str
 # Parse JSON lines into TraceStep objects
 # ---------------------------------------------------------------------------
 
-_OBJ_REF_RE = re.compile(r'^\[?L[\w.$]+;@[0-9a-f]+$')
+_OBJ_REF_RE = re.compile(r'^\[*L?[\w.$]+;?@[0-9a-f]+$')
 
 
 def _clean_vars(variables: dict) -> dict:
