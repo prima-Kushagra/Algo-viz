@@ -21,6 +21,7 @@ function StepControls({
   onPause,
   onSeek,
   onSpeedChange,
+  explanation,
 }) {
   if (total === 0) return null
 
@@ -74,6 +75,11 @@ function StepControls({
           </button>
         ))}
       </div>
+
+      {/* explanation bar */}
+      {explanation && (
+        <div className="sc-explanation">{explanation}</div>
+      )}
     </div>
   )
 }

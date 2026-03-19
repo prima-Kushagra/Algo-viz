@@ -11,7 +11,7 @@ export const executeCode = (code, language = 'python') =>
 export const traceCode = (code, language = 'python') =>
   client.post('/trace', { code, language })
 
-export const explainCode = (code, steps, dsaEvents) =>
-  client.post('/explain', { code, steps, dsa_events: dsaEvents })
+export const explainCode = (code, steps, dsaEvents, vizEvents = [], codeEvents = []) =>
+  client.post('/explain', { code, steps, dsa_events: dsaEvents, viz_events: vizEvents, code_events: codeEvents })
 
 export default client

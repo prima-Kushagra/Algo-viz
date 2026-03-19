@@ -88,12 +88,22 @@ function App() {
   const [currentIndex, setCurrentIndex] = useState(-1)
   const [isPlaying, setIsPlaying]       = useState(false)
   const [speedMs, setSpeedMs]           = useState(500)
+  const [breakpoints, setBreakpoints]   = useState(new Set())
   const playTimer = useRef(null)
 
   // Derived from currentIndex
   const currentStep = currentIndex >= 0 ? traceSteps[currentIndex] : null
 
-  // ── auto-play ──────────────────────────────────────────────────────── //
+  const handleToggleBreakpoint = useCallback((line) => {
+    setBreakpoints(prev => {
+      const next = new Set(prev)
+      if (next.has(line)) next.delete(line)
+      else next.add(line)
+      return next
+    })
+  }, [])
+
+  // ── auto-play (with breakpoint pause) ─────────────────────────────── //
   useEffect(() => {
     if (!isPlaying) {
       clearInterval(playTimer.current)
@@ -101,15 +111,21 @@ function App() {
     }
     playTimer.current = setInterval(() => {
       setCurrentIndex(prev => {
-        if (prev >= traceSteps.length - 1) {
+        const next = prev + 1
+        if (next >= traceSteps.length) {
           setIsPlaying(false)
           return prev
         }
-        return prev + 1
+        // Pause on breakpoint
+        const nextStep = traceSteps[next]
+        if (nextStep && breakpoints.size > 0 && breakpoints.has(nextStep.line)) {
+          setIsPlaying(false)
+        }
+        return next
       })
     }, speedMs)
     return () => clearInterval(playTimer.current)
-  }, [isPlaying, speedMs, traceSteps.length])
+  }, [isPlaying, speedMs, traceSteps.length, traceSteps, breakpoints])
 
   // Sync editor highlight whenever index changes
   const highlightLine = currentStep?.line ?? null
@@ -213,7 +229,7 @@ function App() {
 
         // Fire explain request in background — does not block UI
         setIsExplaining(true)
-        explainCode(code, steps, events)
+        explainCode(code, steps, events, vizEvts, codeEvts)
           .then(res => {
             setAiSummary(res.data.summary ?? '')
             setAiExplanations(res.data.explanations ?? [])
@@ -271,6 +287,8 @@ function App() {
             language={language}
             onChange={setCode}
             highlightLine={highlightLine}
+            breakpoints={breakpoints}
+            onToggleBreakpoint={handleToggleBreakpoint}
           />
         }
         visualization={
@@ -300,6 +318,15 @@ function App() {
             onPause={() => setIsPlaying(false)}
             onSeek={goToIndex}
             onSpeedChange={setSpeedMs}
+            explanation={
+              currentStep
+                ? (aiExplanations.find(e => e.step === currentStep.step)
+                   ?? aiExplanations.reduce((best, e) =>
+                        e.step <= currentStep.step && (!best || e.step > best.step) ? e : best
+                      , null)
+                  )?.text ?? null
+                : null
+            }
           />
         }
         console={

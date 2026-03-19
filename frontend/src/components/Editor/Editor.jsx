@@ -9,7 +9,7 @@ const MONACO_OPTIONS = {
   minimap: { enabled: false },
   scrollBeyondLastLine: false,
   lineNumbers: 'on',
-  glyphMargin: false,
+  glyphMargin: true,
   folding: true,
   wordWrap: 'on',
   automaticLayout: true,
@@ -25,25 +25,33 @@ const MONACO_OPTIONS = {
 // Monaco uses 'cpp' for C++ — map our internal IDs just in case
 const MONACO_LANG = { cpp: 'cpp', java: 'java', python: 'python' }
 
-function Editor({ code, language, onChange, highlightLine }) {
+function Editor({ code, language, onChange, highlightLine, breakpoints, onToggleBreakpoint }) {
   const monacoLang = MONACO_LANG[language] ?? language
   const editorRef = useRef(null)
   const decorationsRef = useRef([])
+  const bpDecorationsRef = useRef([])
 
-  const handleMount = (editor) => {
+  const handleMount = (editor, monaco) => {
     editorRef.current = editor
+
+    // Listen for glyph margin clicks to toggle breakpoints
+    editor.onMouseDown(e => {
+      if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN) {
+        const line = e.target.position.lineNumber
+        if (onToggleBreakpoint) onToggleBreakpoint(line)
+      }
+    })
   }
 
+  // Update step-highlight decorations
   useEffect(() => {
     const editor = editorRef.current
     if (!editor) return
 
-    // Clear previous decorations
     decorationsRef.current = editor.deltaDecorations(decorationsRef.current, [])
 
     if (highlightLine == null) return
 
-    // Add step-highlight decoration
     decorationsRef.current = editor.deltaDecorations([], [
       {
         range: {
@@ -62,6 +70,29 @@ function Editor({ code, language, onChange, highlightLine }) {
 
     editor.revealLineInCenter(highlightLine)
   }, [highlightLine])
+
+  // Update breakpoint decorations
+  useEffect(() => {
+    const editor = editorRef.current
+    if (!editor) return
+
+    const bpLines = Array.from(breakpoints || [])
+    const decos = bpLines.map(line => ({
+      range: {
+        startLineNumber: line,
+        startColumn: 1,
+        endLineNumber: line,
+        endColumn: 1,
+      },
+      options: {
+        isWholeLine: true,
+        className: 'breakpoint-line',
+        glyphMarginClassName: 'breakpoint-glyph',
+      },
+    }))
+
+    bpDecorationsRef.current = editor.deltaDecorations(bpDecorationsRef.current, decos)
+  }, [breakpoints])
 
   return (
     <div className="editor-wrap">

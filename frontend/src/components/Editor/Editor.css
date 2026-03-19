@@ -49,3 +49,18 @@
   flex: 1;
   overflow: hidden;
 }
+
+/* Breakpoint decorations */
+:global(.breakpoint-glyph) {
+  background: #f85149;
+  border-radius: 50%;
+  width: 10px !important;
+  height: 10px !important;
+  margin-left: 4px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+:global(.breakpoint-line) {
+  background: rgba(248, 81, 73, 0.08) !important;
+}
