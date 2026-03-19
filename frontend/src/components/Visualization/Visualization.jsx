@@ -67,6 +67,10 @@ function classifyVariable(name, rawVal, items, dsaEvents, vizEvents) {
     )
     if (hasDpUpdate) return 'dp'
   }
+  // Sliding window / two-pointer target: force array type for window overlay
+  if (items && vizEvents.some(e => (e.type === 'window_move' || e.type === 'two_pointer') && e.structure === name)) {
+    return 'array'
+  }
   // Sort target
   if (items && isSortTarget(name, dsaEvents)) return 'sort'
   // List-based DS
