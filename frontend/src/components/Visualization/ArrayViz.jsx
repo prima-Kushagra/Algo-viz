@@ -18,7 +18,7 @@ const fillColor = (i, highlight) => {
   return '#21262d'
 }
 
-function ArrayViz({ items, highlight }) {
+function ArrayViz({ items, highlight, activeIndex }) {
   const svgRef  = useRef(null)
   const prevRef = useRef([])
 
@@ -53,6 +53,7 @@ function ArrayViz({ items, highlight }) {
     all.select('rect')
       .transition().duration(350)
       .attr('fill',   d => {
+        if (activeIndex != null && d.i === activeIndex) return '#3d2e00'
         if (!highlight) return '#21262d'
         const { type, indices } = highlight
         if (indices.includes(-1) && d.i === items.length - 1) return '#3fb950'
@@ -60,6 +61,7 @@ function ArrayViz({ items, highlight }) {
         return '#21262d'
       })
       .attr('stroke', d => {
+        if (activeIndex != null && d.i === activeIndex) return '#e3b341'
         if (!highlight) return '#30363d'
         if (highlight.indices.includes(d.i)) return highlight.type === 'swap' ? '#d2a8ff' : '#3fb950'
         return '#30363d'
@@ -84,7 +86,7 @@ function ArrayViz({ items, highlight }) {
     joined.exit().transition().duration(250).style('opacity', 0).remove()
 
     prevRef.current = items
-  }, [items, highlight])
+  }, [items, highlight, activeIndex])
 
   return (
     <div className="viz-component">

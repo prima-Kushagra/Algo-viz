@@ -4,6 +4,7 @@ from app.tracer.tracer import Tracer, TraceStep
 from app.tracer.java_tracer import trace_java
 from app.tracer.dsa_detector import DSADetector, DSAEvent
 from app.tracer.code_events import CodeEvent
+from app.tracer.event_processor import EventProcessor, VizEvent
 from app.core.config import MAX_EXEC_TIMEOUT
 
 router = APIRouter()
@@ -83,11 +84,30 @@ class CodeEventModel(BaseModel):
         )
 
 
+class VizEventModel(BaseModel):
+    step: int
+    line: int
+    type: str
+    structure: str
+    payload: dict = {}
+
+    @classmethod
+    def from_viz_event(cls, e: VizEvent) -> "VizEventModel":
+        return cls(
+            step=e.step,
+            line=e.line,
+            type=e.type,
+            structure=e.structure,
+            payload=e.payload,
+        )
+
+
 class TraceResponse(BaseModel):
     steps: list[StepModel]
     total_steps: int
     dsa_events: list[DSAEventModel]
     code_events: list[CodeEventModel] = []
+    viz_events: list[VizEventModel] = []
     error: str | None
 
 
@@ -118,10 +138,15 @@ def trace_code(req: CodeRequest):
     detector = DSADetector()
     dsa_events = detector.detect(steps)
 
+    # Phase 17: merge DSA + code events into unified viz_events
+    processor = EventProcessor()
+    viz_events = processor.process(dsa_events, code_events)
+
     return TraceResponse(
         steps=[StepModel.from_trace_step(s) for s in steps],
         total_steps=len(steps),
         dsa_events=[DSAEventModel.from_dsa_event(e) for e in dsa_events],
         code_events=[CodeEventModel.from_code_event(e) for e in code_events],
+        viz_events=[VizEventModel.from_viz_event(e) for e in viz_events],
         error=error,
     )

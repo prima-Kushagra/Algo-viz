@@ -6,6 +6,7 @@ import LinkedListViz from './LinkedListViz'
 import SortViz       from './SortViz'
 import TreeViz       from './TreeViz'
 import GraphViz      from './GraphViz'
+import DPTableViz    from './DPTableViz'
 import RecursionViz  from './RecursionViz'
 import { extractLists, detectType, getHighlight } from './engine/stateExtractor'
 import { isSortTarget, getSortingContext }         from './engine/sortingContext'
@@ -19,6 +20,7 @@ const Viz3DPanel = React.lazy(() => import('./3d/Viz3DPanel'))
 const TYPE_LABEL = {
   recursion: 'Recursion Tree',
   sort:   'Sorting Array',
+  dp:     'DP Table',
   array:  'Array',
   stack:  'Stack',
   queue:  'Queue',
@@ -29,6 +31,7 @@ const TYPE_LABEL = {
 const TYPE_COLOR = {
   recursion: '#ffa657',
   sort:   '#e3b341',
+  dp:     '#e3b341',
   array:  '#d2a8ff',
   stack:  '#58a6ff',
   queue:  '#ffa657',
@@ -50,11 +53,20 @@ function SortLegend() {
 
 // ── per-variable classifier ───────────────────────────────────────────── //
 
-function classifyVariable(name, rawVal, items, dsaEvents) {
+const _DP_NAMES = new Set(['dp', 'memo', 'cache', 'table', 'f', 'd'])
+
+function classifyVariable(name, rawVal, items, dsaEvents, vizEvents) {
   // Tree: has object with left/right
   if (tryExtractTree(rawVal)) return 'tree'
   // Graph: dict whose values are all lists
   if (tryExtractGraph(rawVal)) return 'graph'
+  // DP table: variable name in DP set AND has dp_update viz events
+  if (items && _DP_NAMES.has(name.toLowerCase())) {
+    const hasDpUpdate = vizEvents.some(
+      e => e.type === 'dp_update' && e.structure === name
+    )
+    if (hasDpUpdate) return 'dp'
+  }
   // Sort target
   if (items && isSortTarget(name, dsaEvents)) return 'sort'
   // List-based DS
@@ -64,7 +76,7 @@ function classifyVariable(name, rawVal, items, dsaEvents) {
 
 // ── card ──────────────────────────────────────────────────────────────── //
 
-function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, codeEvents }) {
+function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, codeEvents, vizEvents }) {
   let vizNode
 
   if (type === 'tree') {
@@ -73,6 +85,15 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, code
   } else if (type === 'graph') {
     const graph = tryExtractGraph(rawVal)
     vizNode = <GraphViz graph={graph} />
+  } else if (type === 'dp') {
+    vizNode = (
+      <DPTableViz
+        items={items}
+        vizEvents={vizEvents}
+        currentStep={currentStep}
+        varName={name}
+      />
+    )
   } else if (type === 'sort') {
     const { swapIndices, compareIndices, sortedFrom, pointers } =
       getSortingContext(name, items, currentStep, dsaEvents, codeEvents)
@@ -134,7 +155,7 @@ function RecursionCard({ traceSteps, currentStep }) {
 
 // ── main panel ────────────────────────────────────────────────────────── //
 
-function Visualization({ currentStep, dsaEvents, codeEvents, traceSteps, callStack, language }) {
+function Visualization({ currentStep, dsaEvents, codeEvents, vizEvents, traceSteps, callStack, language }) {
   const [viewMode, setViewMode] = useState('structures') // 'structures' | 'memory' | '3d'
   const variables = currentStep?.variables ?? {}
 
@@ -157,7 +178,7 @@ function Visualization({ currentStep, dsaEvents, codeEvents, traceSteps, callSta
       return null
     })()
 
-    const type = classifyVariable(name, rawVal, items, dsaEvents)
+    const type = classifyVariable(name, rawVal, items, dsaEvents, vizEvents ?? [])
     if (!type) continue
 
     cards.push({ name, type, rawVal, items })
@@ -238,6 +259,7 @@ function Visualization({ currentStep, dsaEvents, codeEvents, traceSteps, callSta
               currentStep={currentStep}
               dsaEvents={dsaEvents}
               codeEvents={codeEvents}
+              vizEvents={vizEvents ?? []}
             />
           ))}
         </div>

@@ -174,3 +174,69 @@
   font-style: italic;
   padding: 8px 0;
 }
+
+/* ── DP table ──────────────────────────────────── */
+.dp-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+.dp-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.dp-row-idx {
+  width: 24px;
+  text-align: right;
+  font-size: 0.65rem;
+  color: #484f58;
+  font-family: 'Fira Code', Consolas, monospace;
+  padding-right: 4px;
+  flex-shrink: 0;
+}
+
+.dp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.dp-cell--written {
+  background: #1a2e1a;
+  border-color: #2a5a2a;
+}
+
+.dp-cell--active {
+  background: #3d2e00;
+  border-color: #e3b341;
+  box-shadow: 0 0 6px rgba(227, 179, 65, 0.3);
+}
+
+.dp-cell-val {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.78rem;
+  color: #e6edf3;
+  line-height: 1;
+}
+
+.dp-cell-idx {
+  font-family: 'Fira Code', Consolas, monospace;
+  font-size: 0.58rem;
+  color: #484f58;
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+}

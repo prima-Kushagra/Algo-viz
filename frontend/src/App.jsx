@@ -78,6 +78,7 @@ function App() {
   const [traceSteps, setTraceSteps]   = useState([])
   const [dsaEvents, setDsaEvents]     = useState([])
   const [codeEvents, setCodeEvents]   = useState([])
+  const [vizEvents, setVizEvents]     = useState([])
   const [activeTab, setActiveTab]     = useState('console')
   const [aiSummary, setAiSummary]     = useState('')
   const [aiExplanations, setAiExplanations] = useState([])
@@ -159,6 +160,7 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setCodeEvents([])
+    setVizEvents([])
     setCurrentIndex(-1)
     setAiSummary('')
     setAiExplanations([])
@@ -196,10 +198,12 @@ function App() {
       const steps = traceRes.data.steps ?? []
       const events = traceRes.data.dsa_events ?? []
       const codeEvts = traceRes.data.code_events ?? []
+      const vizEvts = traceRes.data.viz_events ?? []
 
       setTraceSteps(steps)
       setDsaEvents(events)
       setCodeEvents(codeEvts)
+      setVizEvents(vizEvts)
 
       if (steps.length > 0) {
         setCurrentIndex(0)
@@ -243,6 +247,7 @@ function App() {
     setTraceSteps([])
     setDsaEvents([])
     setCodeEvents([])
+    setVizEvents([])
     setCurrentIndex(-1)
     setAiSummary('')
     setAiExplanations([])
@@ -274,6 +279,7 @@ function App() {
               currentStep={currentStep}
               dsaEvents={dsaEvents}
               codeEvents={codeEvents}
+              vizEvents={vizEvents}
               traceSteps={traceSteps}
               callStack={callStack}
               language={language}
