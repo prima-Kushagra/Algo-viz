@@ -273,30 +273,39 @@ function App() {
     }
   }, [code, language])
 
-  // ── Export: capture visualization panel as PNG ──────────────────────── //
+  // ── Export: capture visualization panel as SVG or HTML snapshot ────── //
   const handleExport = useCallback(() => {
-    const vizEl = document.querySelector('.viz-body') || document.querySelector('.viz-wrap')
-    if (!vizEl) {
+    const vizBody = document.querySelector('.viz-body')
+    if (!vizBody) {
       setConsoleOutput(prev => [...prev, { type: 'error', text: 'No visualization to export.' }])
       return
     }
-    // Use html2canvas-like approach: serialize SVGs to canvas
-    const svgs = vizEl.querySelectorAll('svg')
-    if (svgs.length === 0) {
-      setConsoleOutput(prev => [...prev, { type: 'info', text: 'No visualization content to export.' }])
+    // Try SVGs first (sorting bars, graph, tree, etc.)
+    const svgs = vizBody.querySelectorAll('svg')
+    if (svgs.length > 0) {
+      const svg = svgs[0]
+      const svgData = new XMLSerializer().serializeToString(svg)
+      const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `dsa-viz-${Date.now()}.svg`
+      a.click()
+      URL.revokeObjectURL(url)
+      setConsoleOutput(prev => [...prev, { type: 'info', text: 'Visualization exported as SVG.' }])
       return
     }
-    // Export first SVG as PNG
-    const svg = svgs[0]
-    const svgData = new XMLSerializer().serializeToString(svg)
-    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
-    const url = URL.createObjectURL(svgBlob)
+    // Fallback: export the viz panel HTML (for DP tables, etc.)
+    const html = vizBody.innerHTML
+    const blob = new Blob([`<html><body style="background:#0d1117;color:#e6edf3;font-family:monospace">${html}</body></html>`],
+      { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `dsa-viz-${Date.now()}.svg`
+    a.download = `dsa-viz-${Date.now()}.html`
     a.click()
     URL.revokeObjectURL(url)
-    setConsoleOutput(prev => [...prev, { type: 'info', text: 'Visualization exported as SVG.' }])
+    setConsoleOutput(prev => [...prev, { type: 'info', text: 'Visualization exported as HTML.' }])
   }, [])
 
   // ── Load from URL hash on mount ─────────────────────────────────────── //
