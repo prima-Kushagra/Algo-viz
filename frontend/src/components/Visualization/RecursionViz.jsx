@@ -131,6 +131,7 @@ function RecursionViz({ tree, activeId }) {
     const svg = d3.select(svgRef.current)
 
     svg.selectAll('.link')
+      .transition().duration(200).ease(d3.easeCubicInOut)
       .attr('stroke', l => {
         const onPath = ancestors.has(l.source.data._node.id) &&
                        ancestors.has(l.target.data._node.id)
@@ -143,6 +144,7 @@ function RecursionViz({ tree, activeId }) {
       })
 
     svg.selectAll('.rec-node circle')
+      .transition().duration(200).ease(d3.easeCubicInOut)
       .attr('fill',         d => nodeColor(d.data._node, activeId))
       .attr('stroke',       d => nodeStroke(d.data._node, activeId))
       .attr('stroke-width', d => d.data._node.id === activeId ? 2.5 : 1.5)

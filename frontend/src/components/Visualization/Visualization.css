@@ -223,6 +223,11 @@
   background: #3d2e00;
   border-color: #e3b341;
   box-shadow: 0 0 6px rgba(227, 179, 65, 0.3);
+  animation: viz-glow 0.6s ease-in-out;
+}
+
+.dp-cell--active .dp-cell-val {
+  animation: viz-cell-pop 0.3s ease-out;
 }
 
 .dp-cell-val {
@@ -239,4 +244,23 @@
   position: absolute;
   bottom: 2px;
   right: 3px;
+}
+
+/* ── shared animation keyframes ────────────────── */
+@keyframes viz-pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes viz-glow {
+  0%   { box-shadow: 0 0 4px rgba(227, 179, 65, 0.2); }
+  50%  { box-shadow: 0 0 12px rgba(227, 179, 65, 0.5); }
+  100% { box-shadow: 0 0 4px rgba(227, 179, 65, 0.2); }
+}
+
+@keyframes viz-cell-pop {
+  0%   { transform: scale(0.7); opacity: 0.5; }
+  70%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }

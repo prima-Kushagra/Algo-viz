@@ -25,7 +25,7 @@ function QueueViz({ items, highlight }) {
     const xPos = i => PAD + i * (BOX_W + PAD)
 
     const enter = joined.enter().append('g').attr('class', 'box')
-      .attr('transform', d => `translate(${xPos(d.i)}, ${TOP})`)
+      .attr('transform', `translate(${W + BOX_W}, ${TOP})`)
       .style('opacity', 0)
 
     enter.append('rect').attr('width', BOX_W).attr('height', BOX_H).attr('rx', 5)
@@ -34,11 +34,11 @@ function QueueViz({ items, highlight }) {
 
     const all = enter.merge(joined)
 
-    all.transition().duration(350)
+    all.transition().duration(350).ease(d3.easeCubicInOut)
       .attr('transform', d => `translate(${xPos(d.i)}, ${TOP})`)
       .style('opacity', 1)
 
-    all.select('rect').transition().duration(350)
+    all.select('rect').transition().duration(350).ease(d3.easeCubicInOut)
       .attr('fill', d => {
         if (!highlight) return '#21262d'
         if (d.i === 0 && highlight.type === 'enqueue')   return '#58a6ff'
@@ -62,7 +62,9 @@ function QueueViz({ items, highlight }) {
       .style('font-size', '13px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    joined.exit().transition().duration(250).style('opacity', 0).remove()
+    joined.exit().transition().duration(250).ease(d3.easeCubicInOut)
+      .attr('transform', `translate(${-BOX_W}, ${TOP})`)
+      .style('opacity', 0).remove()
 
     // FRONT / BACK labels
     if (n > 0) {
@@ -76,7 +78,7 @@ function QueueViz({ items, highlight }) {
 
       svg.selectAll('text.lbl-back').data([1]).join(
         e => e.append('text').attr('class', 'lbl-back')
-      ).transition().duration(350)
+      ).transition().duration(350).ease(d3.easeCubicInOut)
         .attr('x', xPos(n - 1) + BOX_W / 2).attr('y', TOP - 8)
         .attr('text-anchor', 'middle').text('BACK')
         .attr('fill', '#3fb950').style('font-size', '10px')

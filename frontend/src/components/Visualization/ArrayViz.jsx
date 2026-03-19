@@ -46,12 +46,12 @@ function ArrayViz({ items, highlight, activeIndex, windowRange }) {
 
     const all = enter.merge(joined)
 
-    all.transition().duration(350)
+    all.transition().duration(350).ease(d3.easeCubicInOut)
       .attr('transform', d => `translate(${PAD + d.i * (BOX_W + PAD)}, ${TOP})`)
       .style('opacity', 1)
 
     all.select('rect')
-      .transition().duration(350)
+      .transition().duration(350).ease(d3.easeCubicInOut)
       .attr('fill',   d => {
         if (activeIndex != null && d.i === activeIndex) return '#3d2e00'
         if (!highlight) return '#21262d'
@@ -83,38 +83,39 @@ function ArrayViz({ items, highlight, activeIndex, windowRange }) {
       .style('font-size', '11px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    joined.exit().transition().duration(250).style('opacity', 0).remove()
+    joined.exit().transition().duration(250).ease(d3.easeCubicInOut).style('opacity', 0).remove()
 
-    // Sliding window overlay
-    svg.selectAll('.window-overlay').remove()
-    svg.selectAll('.window-label').remove()
-    if (windowRange && windowRange.left != null && windowRange.right != null) {
-      const x1 = PAD + windowRange.left * (BOX_W + PAD) - 3
-      const x2 = PAD + windowRange.right * (BOX_W + PAD) + BOX_W + 3
-      svg.append('rect').attr('class', 'window-overlay')
-        .attr('x', x1).attr('y', TOP - 6)
-        .attr('width', x2 - x1).attr('height', BOX_H + 12)
-        .attr('rx', 8)
-        .attr('fill', 'none')
-        .attr('stroke', '#58a6ff').attr('stroke-width', 2)
-        .attr('stroke-dasharray', '5,3')
-        .attr('opacity', 0.8)
-      // Left label
-      svg.append('text').attr('class', 'window-label')
-        .attr('x', x1 + 2).attr('y', TOP - 10)
-        .text(windowRange.left_name || 'L')
-        .attr('fill', '#58a6ff')
-        .style('font-size', '9px').style('font-weight', '600')
-        .style('font-family', "'Fira Code', Consolas, monospace")
-      // Right label
-      svg.append('text').attr('class', 'window-label')
-        .attr('x', x2 - 2).attr('y', TOP - 10)
-        .attr('text-anchor', 'end')
-        .text(windowRange.right_name || 'R')
-        .attr('fill', '#58a6ff')
-        .style('font-size', '9px').style('font-weight', '600')
-        .style('font-family', "'Fira Code', Consolas, monospace")
-    }
+    // Sliding window overlay (animated)
+    const winData = (windowRange && windowRange.left != null && windowRange.right != null) ? [windowRange] : []
+    const winJoin = svg.selectAll('rect.window-overlay').data(winData, () => 'window')
+    winJoin.enter().append('rect').attr('class', 'window-overlay')
+      .attr('y', TOP - 6).attr('height', BOX_H + 12).attr('rx', 8)
+      .attr('fill', 'none').attr('stroke', '#58a6ff').attr('stroke-width', 2)
+      .attr('stroke-dasharray', '5,3').attr('opacity', 0)
+      .merge(winJoin)
+      .transition().duration(300).ease(d3.easeCubicInOut)
+      .attr('x', d => PAD + d.left * (BOX_W + PAD) - 3)
+      .attr('width', d => PAD + d.right * (BOX_W + PAD) + BOX_W + 3 - (PAD + d.left * (BOX_W + PAD) - 3))
+      .attr('opacity', 0.8)
+    winJoin.exit().transition().duration(200).attr('opacity', 0).remove()
+
+    // Window labels (animated)
+    const lblData = winData.length ? [
+      { key: 'L', x: PAD + winData[0].left * (BOX_W + PAD) - 1, anchor: 'start', text: winData[0].left_name || 'L' },
+      { key: 'R', x: PAD + winData[0].right * (BOX_W + PAD) + BOX_W + 1, anchor: 'end', text: winData[0].right_name || 'R' },
+    ] : []
+    const lblJoin = svg.selectAll('text.window-label').data(lblData, d => d.key)
+    lblJoin.enter().append('text').attr('class', 'window-label')
+      .attr('y', TOP - 10).attr('fill', '#58a6ff')
+      .style('font-size', '9px').style('font-weight', '600')
+      .style('font-family', "'Fira Code', Consolas, monospace")
+      .attr('opacity', 0)
+      .merge(lblJoin)
+      .transition().duration(300).ease(d3.easeCubicInOut)
+      .attr('x', d => d.x).attr('text-anchor', d => d.anchor)
+      .attr('opacity', 1)
+      .text(d => d.text)
+    lblJoin.exit().transition().duration(200).attr('opacity', 0).remove()
 
     prevRef.current = items
   }, [items, highlight, activeIndex, windowRange])

@@ -25,7 +25,7 @@ function StackViz({ items, highlight }) {
       .data(items.map((v, i) => ({ v, i })), d => d.i)
 
     const enter = joined.enter().append('g').attr('class', 'box')
-      .attr('transform', d => `translate(${LEFT}, ${yPos(d.i)})`)
+      .attr('transform', `translate(${LEFT}, ${-BOX_H})`)
       .style('opacity', 0)
 
     enter.append('rect').attr('width', BOX_W).attr('height', BOX_H).attr('rx', 5)
@@ -34,13 +34,13 @@ function StackViz({ items, highlight }) {
 
     const all = enter.merge(joined)
 
-    all.transition().duration(350)
+    all.transition().duration(350).ease(d3.easeCubicInOut)
       .attr('transform', d => `translate(${LEFT}, ${yPos(d.i)})`)
       .style('opacity', 1)
 
     const isTop = d => d.i === items.length - 1
 
-    all.select('rect').transition().duration(350)
+    all.select('rect').transition().duration(350).ease(d3.easeCubicInOut)
       .attr('fill',   d => isTop(d) ? (highlight?.type === 'push' ? '#3fb950' : '#1f3a5f') : '#21262d')
       .attr('stroke', d => isTop(d) ? '#58a6ff' : '#30363d')
       .attr('stroke-width', 1.5)
@@ -54,7 +54,9 @@ function StackViz({ items, highlight }) {
       .style('font-size', '13px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    joined.exit().transition().duration(250).style('opacity', 0).remove()
+    joined.exit().transition().duration(250).ease(d3.easeCubicInOut)
+      .attr('transform', `translate(${LEFT}, ${-BOX_H})`)
+      .style('opacity', 0).remove()
 
     // TOP label
     svg.selectAll('text.top-lbl').data(n > 0 ? [1] : []).join(

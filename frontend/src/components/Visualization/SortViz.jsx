@@ -49,11 +49,11 @@ function SortViz({ items, swapIndices, compareIndices, sortedFrom, pointers }) {
 
     const all = enter.merge(joined)
 
-    all.transition().duration(280)
+    all.transition().duration(280).ease(d3.easeCubicInOut)
       .attr('transform', d => `translate(${xb(d.i)}, 0)`)
       .style('opacity', 1)
 
-    all.select('rect').transition().duration(280)
+    all.select('rect').transition().duration(280).ease(d3.easeCubicInOut)
       .attr('y',      d => yb(d.v))
       .attr('height', d => bh(d.v))
       .attr('width',  barW)
@@ -75,47 +75,54 @@ function SortViz({ items, swapIndices, compareIndices, sortedFrom, pointers }) {
       .style('font-size', '10px')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-    joined.exit().transition().duration(200).style('opacity', 0).remove()
+    joined.exit().transition().duration(200).ease(d3.easeCubicInOut).style('opacity', 0).remove()
 
-    // ── Pointer indicators ─────────────────────────────────────────── //
-    svg.selectAll('.ptr-indicator').remove()
-
+    // ── Pointer indicators (animated) ──────────────────────────────── //
     const validPtrs = (pointers || []).filter(p => p.index >= 0 && p.index < n)
 
-    // Group pointers at the same index so they don't overlap
+    // Flatten pointers with rank for stacking at same index
     const ptrsAtIndex = {}
     for (const p of validPtrs) {
       if (!ptrsAtIndex[p.index]) ptrsAtIndex[p.index] = []
       ptrsAtIndex[p.index].push(p)
     }
-
+    const flatPtrs = []
     for (const [idx, ptrs] of Object.entries(ptrsAtIndex)) {
-      const numIdx = Number(idx)
-      const baseX = xb(numIdx) + barW / 2
-      const baseY = MAX_H + 32
-
-      ptrs.forEach((p, rank) => {
-        const y = baseY + rank * 14
-
-        // Triangle marker pointing up
-        const triSize = 4
-        svg.append('polygon')
-          .attr('class', 'ptr-indicator')
-          .attr('points', `${baseX},${y - triSize} ${baseX - triSize},${y + triSize} ${baseX + triSize},${y + triSize}`)
-          .attr('fill', p.color)
-
-        // Label
-        svg.append('text')
-          .attr('class', 'ptr-indicator')
-          .attr('x', baseX + triSize + 3)
-          .attr('y', y + triSize)
-          .text(p.name)
-          .attr('fill', p.color)
-          .style('font-size', '9px')
-          .style('font-weight', '600')
-          .style('font-family', "'Fira Code', Consolas, monospace")
-      })
+      ptrs.forEach((p, rank) => flatPtrs.push({ ...p, rank }))
     }
+
+    const triSize = 4
+    const ptrJoin = svg.selectAll('g.ptr-indicator')
+      .data(flatPtrs, d => d.name)
+
+    const ptrEnter = ptrJoin.enter().append('g').attr('class', 'ptr-indicator')
+      .style('opacity', 0)
+    ptrEnter.append('polygon')
+    ptrEnter.append('text')
+
+    const ptrAll = ptrEnter.merge(ptrJoin)
+
+    ptrAll.transition().duration(250).ease(d3.easeCubicInOut)
+      .style('opacity', 1)
+      .attr('transform', d => {
+        const baseX = xb(d.index) + barW / 2
+        const baseY = MAX_H + 32 + d.rank * 14
+        return `translate(${baseX}, ${baseY})`
+      })
+
+    ptrAll.select('polygon')
+      .attr('points', `0,${-triSize} ${-triSize},${triSize} ${triSize},${triSize}`)
+      .attr('fill', d => d.color)
+
+    ptrAll.select('text')
+      .attr('x', triSize + 3).attr('y', triSize)
+      .text(d => d.name)
+      .attr('fill', d => d.color)
+      .style('font-size', '9px')
+      .style('font-weight', '600')
+      .style('font-family', "'Fira Code', Consolas, monospace")
+
+    ptrJoin.exit().transition().duration(150).style('opacity', 0).remove()
 
   }, [items, swapIndices, compareIndices, sortedFrom, pointers])
 

@@ -385,14 +385,14 @@ status: complete
  Tasks: - Normalize tracer events - Detect meaningful operations - Convert variable updates into high level operations - Merge multiple low-level events into single operations Example: Raw trace: a[i] = a[j] a[j] = temp Processed event: { "operation": "swap", "indices": [i, j] } Supported processed events: swap push pop insert remove pointer_move comparison dp_update Deliverables: Event processor that outputs normalized algorithm events. ------------------------------------------------------------ PHASE 18 – ADVANCED DSA DETECTION
  status: complete 
  Goal: Detect complex data structure behavior automatically. Structures supported: Arrays Stacks Queues Linked Lists Binary Trees Graphs Dynamic Programming Tables 
- Tasks: - Detect linked list node operations - Detect tree insertions and traversals - Detect BFS / DFS traversal - Detect DP table updates - Detect sliding window boundaries - Detect two pointer movements Example event: { "operation": "dp_update", "index": [i, j], "value": 5 } Deliverables: System capable of detecting most LeetCode algorithm patterns. ------------------------------------------------------------ PHASE 19 – EVENT SCHEMA STANDARDIZATION 
- status: pending 
+ Tasks: - Detect linked list node operations - Detect tree insertions and traversals - Detect BFS / DFS traversal - Detect DP table updates - Detect sliding window boundaries - Detect two pointer movements Example event: { "operation": "dp_update", "index": [i, j], "value": 5 } Deliverables: System capable of detecting most LeetCode algorithm patterns. ------------------------------------------------------------ PHASE 19 – EVENT SCHEMA STANDARDIZATION
+ status: complete (VizEvent unified schema implemented in Phase 17) 
  Goal: Define a universal event format for the visualization engine. Schema example: { "event_id": "uuid", "step": 15, "line": 23, "event_type": "container_operation", "operation": "swap", "structure": "array", "indices": [3,4], "value": null } 
- Tasks: - Define JSON schema - Add event validation - Standardize event generation across languages - Document schema Deliverables: Stable event format used by visualization engine. ------------------------------------------------------------ PHASE 20 – VISUALIZATION PLAYER ENGINE 
- status: pending 
+ Tasks: - Define JSON schema - Add event validation - Standardize event generation across languages - Document schema Deliverables: Stable event format used by visualization engine. ------------------------------------------------------------ PHASE 20 – VISUALIZATION PLAYER ENGINE
+ status: complete (play/pause/step/seek/speed controls implemented in earlier phases) 
  Goal: Build the core playback engine that drives visualizations. Features: - play - pause - step forward - step backward - seek - speed control 
- Tasks: - Create EventPlayer system - Maintain full history of algorithm states - Synchronize code highlighting with visualization - Allow rewinding of visualization state Deliverables: Stable visualization playback engine. ------------------------------------------------------------ PHASE 21 – ADVANCED VISUALIZATION COMPONENTS 
- status: pending 
+ Tasks: - Create EventPlayer system - Maintain full history of algorithm states - Synchronize code highlighting with visualization - Allow rewinding of visualization state Deliverables: Stable visualization playback engine. ------------------------------------------------------------ PHASE 21 – ADVANCED VISUALIZATION COMPONENTS
+ status: complete 
  Goal: Improve visualization components to support complex algorithms. Components: Array visualizer Stack visualizer Queue visualizer Linked list visualizer Tree visualizer Graph visualizer DP table visualizer 
  Tasks: - Add smooth animations - Highlight active elements - Animate pointer movement - Animate swaps and comparisons Deliverables: Visualization system capable of showing most LeetCode problems. ------------------------------------------------------------ PHASE 22 – ALGORITHM PATTERN DETECTION 
  status: pending 
