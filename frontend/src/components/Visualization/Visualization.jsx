@@ -78,13 +78,32 @@ function classifyVariable(name, rawVal, items, dsaEvents, vizEvents) {
 
 function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, codeEvents, vizEvents }) {
   let vizNode
+  const stepNum = currentStep?.step ?? -1
 
   if (type === 'tree') {
     const tree = tryExtractTree(rawVal)
-    vizNode = <TreeViz tree={tree} />
+    // Extract tree_visit events for this variable
+    const visitEvents = (vizEvents || []).filter(e => e.type === 'tree_visit' && e.structure === name)
+    const visitedUpToNow = visitEvents
+      .filter(e => e.step <= stepNum)
+      .map(e => e.payload?.node_value)
+      .filter(v => v != null)
+    const currentVisit = visitEvents.find(e => e.step === stepNum)
+    const activeVal = currentVisit?.payload?.node_value ?? null
+    vizNode = <TreeViz tree={tree} visitedVals={visitedUpToNow} activeVal={activeVal} />
   } else if (type === 'graph') {
     const graph = tryExtractGraph(rawVal)
-    vizNode = <GraphViz graph={graph} />
+    // Extract BFS/DFS traversal events
+    const travEvents = (vizEvents || []).filter(
+      e => (e.type === 'bfs_visit' || e.type === 'dfs_visit') && e.structure === name
+    )
+    const visitedNodes = travEvents
+      .filter(e => e.step <= stepNum)
+      .map(e => e.payload?.node)
+      .filter(v => v != null)
+    const currentTrav = travEvents.find(e => e.step === stepNum)
+    const activeNode = currentTrav?.payload?.node ?? null
+    vizNode = <GraphViz graph={graph} highlightNodes={visitedNodes} activeNode={activeNode} traversalOrder={visitedNodes} />
   } else if (type === 'dp') {
     vizNode = (
       <DPTableViz
@@ -110,7 +129,15 @@ function StructureCard({ name, type, rawVal, items, currentStep, dsaEvents, code
     const highlight = getHighlight(name, currentStep, dsaEvents)
     const VizMap = { array: ArrayViz, stack: StackViz, queue: QueueViz, list: LinkedListViz }
     const Comp   = VizMap[type] ?? ArrayViz
-    vizNode = <Comp items={items} highlight={highlight} />
+    // Extract sliding window events for this variable
+    const windowEvt = (vizEvents || []).find(
+      e => e.type === 'window_move' && e.structure === name && e.step === stepNum
+    )
+    const windowRange = windowEvt
+      ? { left: windowEvt.payload.left, right: windowEvt.payload.right,
+          left_name: windowEvt.payload.left_name, right_name: windowEvt.payload.right_name }
+      : null
+    vizNode = <Comp items={items} highlight={highlight} windowRange={windowRange} />
   }
 
   return (

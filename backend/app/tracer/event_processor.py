@@ -38,7 +38,8 @@ class EventProcessor:
     unified VizEvent list, sorted by step then line.
     """
 
-    def process(self, dsa_events: list, code_events: list) -> list[VizEvent]:
+    def process(self, dsa_events: list, code_events: list,
+                advanced_events: list[VizEvent] | None = None) -> list[VizEvent]:
         viz: list[VizEvent] = []
 
         # ── Convert DSA events ────────────────────────────────────
@@ -86,6 +87,10 @@ class EventProcessor:
                 structure=e.details.get("array", e.target),
                 payload=payload,
             ))
+
+        # Append advanced detection events (already VizEvent instances)
+        if advanced_events:
+            viz.extend(advanced_events)
 
         # Sort by (step, line) for deterministic ordering
         viz.sort(key=lambda v: (v.step, v.line))

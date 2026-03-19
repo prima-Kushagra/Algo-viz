@@ -3,7 +3,7 @@ import * as d3 from 'd3'
 
 const NODE_R = 18
 
-function GraphViz({ graph, highlightNodes }) {
+function GraphViz({ graph, highlightNodes, activeNode, traversalOrder }) {
   const svgRef = useRef(null)
 
   useEffect(() => {
@@ -54,12 +54,25 @@ function GraphViz({ graph, highlightNodes }) {
         return `translate(${p.x},${p.y})`
       })
 
-    const isHl = d => highlightNodes && highlightNodes.includes(d.id)
+    const hlSet = new Set(highlightNodes || [])
+    const orderMap = {}
+    if (traversalOrder) {
+      traversalOrder.forEach((id, i) => { orderMap[String(id)] = i + 1 })
+    }
+    const activeStr = activeNode != null ? String(activeNode) : null
 
     nodeG.append('circle').attr('r', NODE_R)
-      .attr('fill',   d => isHl(d) ? '#3fb950' : '#1f3a5f')
-      .attr('stroke', d => isHl(d) ? '#3fb950' : '#58a6ff')
-      .attr('stroke-width', 1.5)
+      .attr('fill', d => {
+        if (activeStr && String(d.id) === activeStr) return '#3d2e00'
+        if (hlSet.has(d.id)) return '#238636'
+        return '#1f3a5f'
+      })
+      .attr('stroke', d => {
+        if (activeStr && String(d.id) === activeStr) return '#e3b341'
+        if (hlSet.has(d.id)) return '#3fb950'
+        return '#58a6ff'
+      })
+      .attr('stroke-width', d => (activeStr && String(d.id) === activeStr) ? 2.5 : 1.5)
 
     nodeG.append('text')
       .text(d => d.id)
@@ -68,7 +81,18 @@ function GraphViz({ graph, highlightNodes }) {
       .style('font-size', '12px').style('font-weight', '600')
       .style('font-family', "'Fira Code', Consolas, monospace")
 
-  }, [graph, highlightNodes])
+    // Traversal order numbers
+    if (traversalOrder && traversalOrder.length > 0) {
+      nodeG.filter(d => orderMap[String(d.id)] != null)
+        .append('text')
+        .text(d => orderMap[String(d.id)])
+        .attr('text-anchor', 'middle').attr('dy', -NODE_R - 6)
+        .attr('fill', '#e3b341')
+        .style('font-size', '10px').style('font-weight', '700')
+        .style('font-family', "'Fira Code', Consolas, monospace")
+    }
+
+  }, [graph, highlightNodes, activeNode, traversalOrder])
 
   return (
     <div className="viz-component">

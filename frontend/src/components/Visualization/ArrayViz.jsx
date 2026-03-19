@@ -18,7 +18,7 @@ const fillColor = (i, highlight) => {
   return '#21262d'
 }
 
-function ArrayViz({ items, highlight, activeIndex }) {
+function ArrayViz({ items, highlight, activeIndex, windowRange }) {
   const svgRef  = useRef(null)
   const prevRef = useRef([])
 
@@ -85,8 +85,39 @@ function ArrayViz({ items, highlight, activeIndex }) {
 
     joined.exit().transition().duration(250).style('opacity', 0).remove()
 
+    // Sliding window overlay
+    svg.selectAll('.window-overlay').remove()
+    svg.selectAll('.window-label').remove()
+    if (windowRange && windowRange.left != null && windowRange.right != null) {
+      const x1 = PAD + windowRange.left * (BOX_W + PAD) - 3
+      const x2 = PAD + windowRange.right * (BOX_W + PAD) + BOX_W + 3
+      svg.append('rect').attr('class', 'window-overlay')
+        .attr('x', x1).attr('y', TOP - 6)
+        .attr('width', x2 - x1).attr('height', BOX_H + 12)
+        .attr('rx', 8)
+        .attr('fill', 'none')
+        .attr('stroke', '#58a6ff').attr('stroke-width', 2)
+        .attr('stroke-dasharray', '5,3')
+        .attr('opacity', 0.8)
+      // Left label
+      svg.append('text').attr('class', 'window-label')
+        .attr('x', x1 + 2).attr('y', TOP - 10)
+        .text(windowRange.left_name || 'L')
+        .attr('fill', '#58a6ff')
+        .style('font-size', '9px').style('font-weight', '600')
+        .style('font-family', "'Fira Code', Consolas, monospace")
+      // Right label
+      svg.append('text').attr('class', 'window-label')
+        .attr('x', x2 - 2).attr('y', TOP - 10)
+        .attr('text-anchor', 'end')
+        .text(windowRange.right_name || 'R')
+        .attr('fill', '#58a6ff')
+        .style('font-size', '9px').style('font-weight', '600')
+        .style('font-family', "'Fira Code', Consolas, monospace")
+    }
+
     prevRef.current = items
-  }, [items, highlight, activeIndex])
+  }, [items, highlight, activeIndex, windowRange])
 
   return (
     <div className="viz-component">

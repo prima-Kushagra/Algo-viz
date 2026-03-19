@@ -13,7 +13,7 @@ function toHierarchy(node) {
   return { name: node.name, children }
 }
 
-function TreeViz({ tree, highlightVals }) {
+function TreeViz({ tree, highlightVals, visitedVals, activeVal }) {
   const svgRef = useRef(null)
 
   useEffect(() => {
@@ -52,11 +52,25 @@ function TreeViz({ tree, highlightVals }) {
 
     const isHighlighted = d =>
       highlightVals && highlightVals.includes(d.data.name)
+    const visitedSet = new Set((visitedVals || []).map(String))
+    const activeStr = activeVal != null ? String(activeVal) : null
 
     node.append('circle').attr('r', NODE_R)
-      .attr('fill',   d => isHighlighted(d) ? '#3fb950' : d.depth === 0 ? '#1f6feb' : '#21262d')
-      .attr('stroke', d => isHighlighted(d) ? '#3fb950' : d.depth === 0 ? '#58a6ff' : '#484f58')
-      .attr('stroke-width', 1.5)
+      .attr('fill', d => {
+        if (activeStr && d.data.name === activeStr) return '#3d2e00'
+        if (visitedSet.has(d.data.name)) return '#238636'
+        if (isHighlighted(d)) return '#3fb950'
+        if (d.depth === 0) return '#1f6feb'
+        return '#21262d'
+      })
+      .attr('stroke', d => {
+        if (activeStr && d.data.name === activeStr) return '#e3b341'
+        if (visitedSet.has(d.data.name)) return '#3fb950'
+        if (isHighlighted(d)) return '#3fb950'
+        if (d.depth === 0) return '#58a6ff'
+        return '#484f58'
+      })
+      .attr('stroke-width', d => (activeStr && d.data.name === activeStr) ? 2.5 : 1.5)
 
     node.append('text')
       .text(d => d.data.name)
@@ -77,7 +91,7 @@ function TreeViz({ tree, highlightVals }) {
         .style('font-family', "'Fira Code', Consolas, monospace")
     }
 
-  }, [tree, highlightVals])
+  }, [tree, highlightVals, visitedVals, activeVal])
 
   return (
     <div className="viz-component">

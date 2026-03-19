@@ -5,6 +5,7 @@ from app.tracer.java_tracer import trace_java
 from app.tracer.dsa_detector import DSADetector, DSAEvent
 from app.tracer.code_events import CodeEvent
 from app.tracer.event_processor import EventProcessor, VizEvent
+from app.tracer.advanced_detector import AdvancedDSADetector
 from app.core.config import MAX_EXEC_TIMEOUT
 
 router = APIRouter()
@@ -138,9 +139,13 @@ def trace_code(req: CodeRequest):
     detector = DSADetector()
     dsa_events = detector.detect(steps)
 
-    # Phase 17: merge DSA + code events into unified viz_events
+    # Phase 18: advanced DSA detection
+    advanced = AdvancedDSADetector()
+    advanced_events = advanced.detect(steps)
+
+    # Merge DSA + code + advanced events into unified viz_events
     processor = EventProcessor()
-    viz_events = processor.process(dsa_events, code_events)
+    viz_events = processor.process(dsa_events, code_events, advanced_events)
 
     return TraceResponse(
         steps=[StepModel.from_trace_step(s) for s in steps],
