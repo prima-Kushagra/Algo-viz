@@ -141,6 +141,29 @@ def _explain_viz_event(evt: dict) -> str | None:
         new = payload.get('new_value', '?')
         return f"Assigned `{struct}` = {new} (was {old})."
 
+    if t == 'binary_search':
+        mid = payload.get('mid', '?')
+        left = payload.get('left', '?')
+        right = payload.get('right', '?')
+        return f"Binary search: mid={mid}, range=[{left}..{right}]."
+
+    if t == 'backtrack_push':
+        vals = payload.get('values', [])
+        return f"Backtracking: added to `{struct}` -> {vals}."
+
+    if t == 'backtrack_pop':
+        vals = payload.get('values', [])
+        return f"Backtracking: removed from `{struct}` -> {vals}."
+
+    if t == 'prefix_sum':
+        length = payload.get('length', '?')
+        last = payload.get('last_value', '?')
+        return f"Prefix sum `{struct}` grew to length {length}, last={last}."
+
+    if t == 'hashmap_update':
+        size = payload.get('size', '?')
+        return f"Hash map `{struct}` updated, {size} entries."
+
     return None
 
 
@@ -229,6 +252,10 @@ def _infer_summary(steps: list, dsa_events_list: list, viz_events_list: list) ->
     if 'two_pointer' in viz_types: patterns.append('two-pointer')
     if 'tree_visit' in viz_types: patterns.append('tree traversal')
     if 'll_traverse' in viz_types: patterns.append('linked list traversal')
+    if 'binary_search' in viz_types: patterns.append('binary search')
+    if 'backtrack_push' in viz_types or 'backtrack_pop' in viz_types: patterns.append('backtracking')
+    if 'prefix_sum' in viz_types: patterns.append('prefix sum')
+    if 'hashmap_update' in viz_types: patterns.append('hash map counting')
 
     parts = []
     if fns:

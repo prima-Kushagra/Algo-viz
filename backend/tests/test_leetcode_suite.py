@@ -290,6 +290,74 @@ idx = binary_search(arr, 11)
         "expect_steps_min": 10,
         "expect_types": ["compare"],
     },
+    "Binary Search (Pattern)": {
+        "code": """
+def binary_search(arr, target):
+    left = 0
+    right = len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+arr = [1, 3, 5, 7, 9, 11, 13, 15, 17]
+idx = binary_search(arr, 11)
+""",
+        "expect_steps_min": 10,
+        "expect_types": ["binary_search"],
+    },
+    "Subsets (Backtracking)": {
+        "code": """
+def subsets(nums):
+    result = []
+    path = []
+    def backtrack(start):
+        result.append(list(path))
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1)
+            path.pop()
+    backtrack(0)
+    return result
+
+ans = subsets([1, 2, 3])
+""",
+        "expect_steps_min": 20,
+        "expect_types": ["backtrack_push"],
+    },
+    "Prefix Sum": {
+        "code": """
+def range_sum(nums):
+    prefix_sum = [0]
+    for num in nums:
+        prefix_sum.append(prefix_sum[-1] + num)
+    return prefix_sum
+
+result = range_sum([1, 2, 3, 4, 5, 6])
+""",
+        "expect_steps_min": 10,
+        "expect_types": ["prefix_sum"],
+    },
+    "Valid Anagram (HashMap)": {
+        "code": """
+def is_anagram(s, t):
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in t:
+        count[c] = count.get(c, 0) - 1
+    return True
+
+result = is_anagram("anagram", "nagaram")
+""",
+        "expect_steps_min": 10,
+        "expect_types": ["hashmap_update"],
+    },
 }
 
 

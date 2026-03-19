@@ -400,6 +400,62 @@ print("Ways to climb:", result)
 `,
   },
 
+  {
+    label: 'Subsets (Backtracking)',
+    lang: 'python',
+    code: `def subsets(nums):
+    result = []
+    path = []
+    def backtrack(start):
+        result.append(list(path))
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1)
+            path.pop()
+    backtrack(0)
+    return result
+
+ans = subsets([1, 2, 3])
+print("Subsets:", ans)
+`,
+  },
+  {
+    label: 'Valid Anagram (HashMap)',
+    lang: 'python',
+    code: `def is_anagram(s, t):
+    if len(s) != len(t):
+        return False
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in t:
+        count[c] = count.get(c, 0) - 1
+        if count[c] < 0:
+            return False
+    return True
+
+result = is_anagram("anagram", "nagaram")
+print("Is anagram:", result)
+`,
+  },
+  {
+    label: 'Range Sum (Prefix Sum)',
+    lang: 'python',
+    code: `def range_sum(nums, queries):
+    prefix_sum = [0]
+    for num in nums:
+        prefix_sum.append(prefix_sum[-1] + num)
+    results = []
+    for left, right in queries:
+        results.append(prefix_sum[right + 1] - prefix_sum[left])
+    return results
+
+nums = [1, 2, 3, 4, 5, 6]
+queries = [(1, 3), (0, 5), (2, 4)]
+print("Sums:", range_sum(nums, queries))
+`,
+  },
+
   // ── Python: Divide & Conquer ────────────────────────────────────────── //
   { label: '── Python: Divide & Conquer ──', disabled: true, lang: 'python' },
   {
@@ -1043,6 +1099,61 @@ public class Main {
             }
         }
         System.out.println("Max sum: " + maxSum);
+    }
+}
+`,
+  },
+
+  {
+    label: 'Subsets (Backtracking)',
+    lang: 'java',
+    code: `import java.util.*;
+
+public class Main {
+    static List<List<Integer>> result = new ArrayList<>();
+
+    static void backtrack(int[] nums, int start, List<Integer> path) {
+        result.add(new ArrayList<>(path));
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);
+            backtrack(nums, i + 1, path);
+            path.remove(path.size() - 1);
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] nums = {1, 2, 3};
+        List<Integer> path = new ArrayList<>();
+        backtrack(nums, 0, path);
+        System.out.println("Subsets: " + result);
+    }
+}
+`,
+  },
+  {
+    label: 'Valid Anagram (HashMap)',
+    lang: 'java',
+    code: `import java.util.*;
+
+public class Main {
+    static boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;
+        Map<Character, Integer> count = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) + 1);
+        }
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            count.put(c, count.getOrDefault(c, 0) - 1);
+            if (count.get(c) < 0) return false;
+        }
+        return true;
+    }
+
+    public static void main(String[] args) {
+        boolean result = isAnagram("anagram", "nagaram");
+        System.out.println("Is anagram: " + result);
     }
 }
 `,

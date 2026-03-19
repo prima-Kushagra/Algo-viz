@@ -112,6 +112,10 @@ class AdvancedDSADetector:
         events.extend(self._detect_traversal_pattern(steps))
         events.extend(self._detect_sliding_window(steps))
         events.extend(self._detect_two_pointer(steps))
+        events.extend(self._detect_binary_search(steps))
+        events.extend(self._detect_backtracking(steps))
+        events.extend(self._detect_prefix_sum(steps))
+        events.extend(self._detect_hashmap_pattern(steps))
         events.sort(key=lambda e: (e.step, e.line))
         return events
 
@@ -557,3 +561,171 @@ class AdvancedDSADetector:
         if len(events) < 2:
             return []
         return events
+
+    # ── 6. Binary search detection ────────────────────────────────────
+
+    def _detect_binary_search(self, steps: list) -> list[VizEvent]:
+        """Detect binary search: left/right + mid variable."""
+        events: list[VizEvent] = []
+        array_var = None
+        for step in steps:
+            for name, val in (step.variables or {}).items():
+                lst = _extract_list_values(val)
+                if lst and len(lst) >= 3:
+                    array_var = name
+                    break
+            if array_var:
+                break
+        if not array_var:
+            return events
+
+        has_mid = has_bounds = False
+        for step in steps:
+            v = step.variables or {}
+            if 'mid' in v and isinstance(v['mid'], int):
+                has_mid = True
+            if any(k in v for k in ('left', 'lo', 'low')) and any(k in v for k in ('right', 'hi', 'high')):
+                has_bounds = True
+            if has_mid and has_bounds:
+                break
+        if not (has_mid and has_bounds):
+            return events
+
+        prev_mid = None
+        for step in steps:
+            v = step.variables or {}
+            mid = v.get('mid')
+            if not isinstance(mid, int):
+                continue
+            left = v.get('left', v.get('lo', v.get('low')))
+            right = v.get('right', v.get('hi', v.get('high')))
+            if not isinstance(left, int) or not isinstance(right, int):
+                continue
+            if mid != prev_mid:
+                events.append(VizEvent(
+                    step=step.step, line=step.line,
+                    type="binary_search", structure=array_var,
+                    payload={"mid": mid, "left": left, "right": right},
+                ))
+                prev_mid = mid
+
+        return events if len(events) >= 2 else []
+
+    # ── 7. Backtracking detection ─────────────────────────────────────
+
+    def _detect_backtracking(self, steps: list) -> list[VizEvent]:
+        """Detect backtracking: list variable that grows and shrinks (append+pop)."""
+        events: list[VizEvent] = []
+        _BT_NAMES = frozenset({"path", "current", "combination",
+                               "subset", "perm", "track", "chosen", "curr"})
+        candidate = None
+        for step in steps:
+            for name in (step.variables or {}):
+                if name.lower() in _BT_NAMES:
+                    lst = _extract_list_values((step.variables or {}).get(name))
+                    if lst is not None:
+                        candidate = name
+                        break
+            if candidate:
+                break
+        if not candidate:
+            return events
+
+        prev_len = None
+        grows = shrinks = 0
+        for step in steps:
+            val = (step.variables or {}).get(candidate)
+            if val is None:
+                continue
+            lst = _extract_list_values(val)
+            if lst is None:
+                continue
+            cur_len = len(lst)
+            if prev_len is not None:
+                if cur_len > prev_len:
+                    grows += 1
+                    events.append(VizEvent(step=step.step, line=step.line,
+                        type="backtrack_push", structure=candidate,
+                        payload={"length": cur_len, "values": lst[:10]}))
+                elif cur_len < prev_len:
+                    shrinks += 1
+                    events.append(VizEvent(step=step.step, line=step.line,
+                        type="backtrack_pop", structure=candidate,
+                        payload={"length": cur_len, "values": lst[:10]}))
+            prev_len = cur_len
+
+        return events if (grows >= 2 and shrinks >= 2) else []
+
+    # ── 8. Prefix sum detection ───────────────────────────────────────
+
+    def _detect_prefix_sum(self, steps: list) -> list[VizEvent]:
+        """Detect prefix sum array building."""
+        events: list[VizEvent] = []
+        _PREFIX_NAMES = frozenset({"prefix", "prefix_sum", "cumsum", "presum", "pre_sum"})
+        candidate = None
+        for step in steps:
+            for name in (step.variables or {}):
+                if name.lower() in _PREFIX_NAMES:
+                    candidate = name
+                    break
+            if candidate:
+                break
+        if not candidate:
+            return events
+
+        prev_len = 0
+        for step in steps:
+            val = (step.variables or {}).get(candidate)
+            if val is None:
+                continue
+            lst = _extract_list_values(val)
+            if lst is None or len(lst) <= prev_len:
+                continue
+            events.append(VizEvent(step=step.step, line=step.line,
+                type="prefix_sum", structure=candidate,
+                payload={"length": len(lst), "last_value": lst[-1] if lst else None}))
+            prev_len = len(lst)
+
+        return events if len(events) >= 2 else []
+
+    # ── 9. Hash map counting pattern ──────────────────────────────────
+
+    def _detect_hashmap_pattern(self, steps: list) -> list[VizEvent]:
+        """Detect hash map frequency counting."""
+        events: list[VizEvent] = []
+        _MAP_NAMES = frozenset({"count", "counter", "freq", "frequency",
+                                "char_count", "num_count", "char_map", "window_map"})
+        candidate = None
+        for step in steps:
+            for name, val in (step.variables or {}).items():
+                if name.lower() not in _MAP_NAMES:
+                    continue
+                if isinstance(val, dict) and val.get("__type__") == "dict":
+                    candidate = name
+                    break
+                if isinstance(val, dict) and "__type__" not in val and len(val) > 0:
+                    candidate = name
+                    break
+            if candidate:
+                break
+        if not candidate:
+            return events
+
+        prev_size = 0
+        for step in steps:
+            val = (step.variables or {}).get(candidate)
+            if val is None:
+                continue
+            if isinstance(val, dict) and val.get("__type__") == "dict":
+                cur_size = len(val.get("values", {}))
+            elif isinstance(val, dict) and "__type__" not in val:
+                cur_size = len(val)
+            else:
+                continue
+            if cur_size != prev_size:
+                events.append(VizEvent(step=step.step, line=step.line,
+                    type="hashmap_update", structure=candidate,
+                    payload={"size": cur_size}))
+                prev_size = cur_size
+
+        return events if len(events) >= 2 else []
